@@ -145,5 +145,38 @@ window.LESSON_CONTENT = {
       "`popleft()` (front) vs `pop()` (back) — opposite ends.",
       "Indexing a `deque` in a loop → `O(n²)`."
     ]
+  },
+  "L12": {
+    "points": [
+      "A **hash table** stores key–value pairs and finds a key by **computing** its slot, not by looking for it. `dict` is a hash table.",
+      "A key → hash function → number → `% size` → slot. Lookup is `O(1)` **on average**.",
+      "A **collision** is two keys in one slot: normal, not an error. The slot keeps a small list and checks the real key.",
+      "Keys must be **immutable** (int, str, tuple). A list is `unhashable` — use a tuple.",
+      "A **set** is a dict with only keys. `{}` is an empty **dict**; an empty set is `set()`.",
+      "The four patterns: **count** (`dict` + `.get(k,0)`), **seen** (set), **look up** (dict built once), **group** (dict → list).",
+      "Two-sum with a set is `O(n)` time, `O(n)` space — no sort needed. **Ask first, then remember.**"
+    ],
+    "mistakes": [
+      "`{}` makes a dict, not a set → `.add` fails with `AttributeError`.",
+      "Using a list as a key → `TypeError: unhashable type: 'list'`.",
+      "`d[key]` on a missing key → `KeyError`; use `.get(key, default)`.",
+      "In two-sum, adding `value` **before** checking `needed` pairs a number with itself."
+    ]
+  },
+  "L13": {
+    "points": [
+      "A **linked list** is a chain of **nodes**; each node holds a `value` and a `next` reference (an arrow).",
+      "The **head** is the only way in. The last node's `next` is `None`; an empty chain is `head = None`.",
+      "**Traversal**: `current = head`; `while current is not None:` … `current = current.next`.",
+      "`while current is not None` visits every node; `while current.next is not None` stops **on** the last node.",
+      "No index: position `i` is `i` arrows, `O(n)`. But inserting at the **front** changes two arrows: `O(1)`.",
+      "`current =` moves your finger; `current.next =` changes the chain. Walk with `current`, never `head`."
+    ],
+    "mistakes": [
+      "Forgetting `current = current.next` → infinite loop (`TIMEOUT`).",
+      "Reading `head.value` / `current.next` on an empty chain → `AttributeError`.",
+      "`print(node)` prints an object, not the value — print `node.value`.",
+      "`return False` inside the traversal loop gives up after the first node."
+    ]
   }
 };

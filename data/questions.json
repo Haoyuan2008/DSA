@@ -714,6 +714,176 @@
     "code": ""
   },
   {
+    "id": "l10-01",
+    "lesson": "L10",
+    "src": "l10",
+    "topic": "",
+    "prompt": "Which one works like a stack?",
+    "options": [
+      "A line at the canteen: the student who arrives first is served first.",
+      "A teacher reads the names on a class list, from the first name to the last.",
+      "The **back** button of a web browser: it shows the page you opened just",
+      "A program reads a list of numbers to find the largest one."
+    ],
+    "answer": 2,
+    "exp": " Each page you open is pushed. Back pops the top page: the one you opened **last**\ncomes back **first**. That is LIFO, last in, first out. A is the opposite: first in, first\nout. B and D read items in the order they are stored, so nothing comes back in the opposite\norder.",
+    "ref": "section 3 of `L10-notes.md`, \"Undo\".",
+    "code": ""
+  },
+  {
+    "id": "l10-02",
+    "lesson": "L10",
+    "src": "l10",
+    "topic": "",
+    "prompt": "`items` is a stack. Which line looks at the top item, and **leaves it** on the stack?",
+    "options": [
+      "`items.pop()`",
+      "`items[-1]`",
+      "`items[0]`",
+      "`items.pop(0)`"
+    ],
+    "answer": 1,
+    "exp": " `items[-1]` is **peek**: it reads the last item, the top, and changes nothing. A is\n**pop**: it gives back the top item, but it also removes it. C reads the first item: that\nis the bottom of the stack, not the top. D removes the bottom item.",
+    "ref": "section 2 of `L10-notes.md`.",
+    "code": ""
+  },
+  {
+    "id": "l10-03",
+    "lesson": "L10",
+    "src": "l10",
+    "topic": "",
+    "prompt": "What does this code print?\n\n```python\nstack = []\nstack.append(4)\nstack.append(7)\nstack.append(1)\ntop = stack.pop()\nstack.append(top * 2)\nprint(stack[-1], len(stack))\n```",
+    "options": [
+      "`1 3`",
+      "`2 4`",
+      "`4 3`",
+      "`2 3`"
+    ],
+    "answer": 3,
+    "exp": " After the three pushes, the stack is `[4, 7, 1]`. `pop()` removes the top, `1`, so\n`top` is `1` and the stack is `[4, 7]`. Then `1 * 2` is pushed: `[4, 7, 2]`. The top is `2`,\nand there are 3 items. A stops after the three pushes: it forgets the `pop` and the last\npush. B forgets that `pop()` removed the `1`. C\nreads the bottom, `stack[0]`, not the top.",
+    "ref": "section 2 of `L10-notes.md`.",
+    "code": ""
+  },
+  {
+    "id": "l10-04",
+    "lesson": "L10",
+    "src": "l10",
+    "topic": "",
+    "prompt": "A friend writes a stack with the top at **position 0**. Push is `items.insert(0, x)`, and\npop is `items.pop(0)`. The program pushes `n` items, then pops them all. What is the time\ncomplexity of the whole job?",
+    "options": [
+      "`O(1)`",
+      "`O(n)`",
+      "`O(n²)`",
+      "`O(log n)`"
+    ],
+    "answer": 2,
+    "exp": " `insert(0, x)` and `pop(0)` each shift every item in the list, so each one is\n`O(n)`. The job does `n` pushes and `n` pops: `2n` steps of `O(n)` each, so `O(n²)`. B is\nthe cost of the whole job with the top at the **end**: there, every push and pop is `O(1)`.",
+    "ref": "section 2 of `L10-notes.md`, \"The other end is slow\".",
+    "code": ""
+  },
+  {
+    "id": "l10-05",
+    "lesson": "L10",
+    "src": "l10",
+    "topic": "",
+    "prompt": "`history` is a stack. Which line **breaks the stack rule**, although Python runs it with\nno error?",
+    "options": [
+      "`history.pop(1)`",
+      "`history.append(\"save\")`",
+      "`history.pop()`",
+      "`print(history[-1])`"
+    ],
+    "answer": 0,
+    "exp": " `pop(1)` removes the item at position 1, in the middle of the stack. A stack only\ntouches its top. B is push, C is pop, and D is peek: all three touch the top only. Python\nhas no stack type, so it never checks the rule. You must keep it yourself.",
+    "ref": "section 2 of `L10-notes.md`, \"You keep the rule yourself\".",
+    "code": ""
+  },
+  {
+    "id": "l10-06",
+    "lesson": "L10",
+    "src": "l10",
+    "topic": "",
+    "prompt": "When you pop an empty list, Python stops with `IndexError`. It does **not** give back\n`None`. Why is that the right choice for a stack?",
+    "options": [
+      "`None` can be a real item on a stack. Then the code that called `pop` could",
+      "Giving back `None` would make `pop` `O(n)`.",
+      "A Python list can never hold `None`.",
+      "An error is faster than giving back a value."
+    ],
+    "answer": 0,
+    "exp": " A stand-in value is safe only when it can never be a real answer. You can push `None`\nonto a stack, so `None` can be a real answer. B and D are wrong: the cost is the same,\n`O(1)`. C is wrong: `[None]` is a list that holds `None`.",
+    "ref": "section 2 of `L10-notes.md`, \"Popping an empty stack\".",
+    "code": ""
+  },
+  {
+    "id": "l10-07",
+    "lesson": "L10",
+    "src": "l10",
+    "topic": "",
+    "prompt": "This code prints three lines. Which three?\n\n```python\ndef take_top(stack):\n    if len(stack) > 0:\n        return stack.pop()\n    return \"empty\"\n\nplates = [\"blue\", \"red\"]\nprint(take_top(plates))\nprint(take_top(plates))\nprint(take_top(plates))\n```",
+    "options": [
+      "`blue`, then `red`, then `empty`",
+      "`red`, then `red`, then `red`",
+      "`red`, then `blue`, then the program stops with `IndexError`",
+      "`red`, then `blue`, then `empty`"
+    ],
+    "answer": 3,
+    "exp": " The top is the end of the list, so the first `pop()` gives back `red`, and the\nsecond gives back `blue`. Now the list is empty, so `len(stack) > 0` is `False`: the\nfunction gives back `\"empty\"` and never pops. A takes the items from the front. B\nforgets that `pop()` removes the item. C forgets the check before the `pop`.",
+    "ref": "section 2 of `L10-notes.md`, \"Popping an empty stack\".",
+    "code": ""
+  },
+  {
+    "id": "l10-08",
+    "lesson": "L10",
+    "src": "l10",
+    "topic": "",
+    "prompt": "Check the brackets of the text `[(])` with a stack. Walk the text one character at a time:\n\n- an **opening** bracket, `(` or `[`: push it\n- a **closing** bracket, `)` or `]`: pop the top, and check that the two are partners.\n  The partner of `)` is `(`, and the partner of `]` is `[`.\n\nWhere does the check fail, and why?",
+    "options": [
+      "At the `)`: the stack is empty when it arrives.",
+      "At the `]`: the top is `(`, and `(` is not the partner of `]`.",
+      "After the last character: the text ends, and the stack is not empty.",
+      "It does not fail: the text has one `(`, one `)`, one `[` and one `]`."
+    ],
+    "answer": 1,
+    "exp": " After `[` and `(`, the stack holds `[` `(`, and the top is `(`. Then `]` arrives.\nIt must match the most recent opener still waiting, and that is `(`: not its partner. The\ncheck fails there, so the walk never reaches the `)`. That is why A and C are wrong. D\ncounts the brackets, but the same number of each kind does not make a text balanced: each\npair must sit completely inside another pair, or completely after it.",
+    "ref": "section 3 of `L10-notes.md`, \"Matching brackets\".",
+    "code": ""
+  },
+  {
+    "id": "l10-09",
+    "lesson": "L10",
+    "src": "l10",
+    "topic": "",
+    "prompt": "```python\ndef show():\n    print(\"show\")\n\ndef build():\n    show()\n    print(\"build\")\n\ndef start():\n    print(\"start\")\n    build()\n\nstart()\n```\n\nWhile `show` runs, which functions have a frame on the call stack, from the **bottom** to\nthe **top**? Count only the frames of these three functions.",
+    "options": [
+      "`start`, `build`, `show`",
+      "`show` only",
+      "`show`, `build`, `start`",
+      "`start`, `show`"
+    ],
+    "answer": 0,
+    "exp": " `start` was called first, so its frame is at the bottom. `start` called `build`,\nand `build` called `show`, so `show` is on top. A frame leaves the stack only when its\nfunction returns: `start` and `build` have not finished, they wait. B forgets the waiting\nframes. C gives the order from the top to the bottom. D forgets `build`, which called\n`show`.",
+    "ref": "section 4 of `L10-notes.md`, \"The call stack\".",
+    "code": ""
+  },
+  {
+    "id": "l10-10",
+    "lesson": "L10",
+    "src": "l10",
+    "topic": "",
+    "prompt": "Somebody ran a cell, and it stopped:\n\n```python\ndef last_score(scores):\n    return scores.pop()\n\ndef report(scores):\n    best = last_score(scores)\n    return \"Last: \" + str(best)\n\nprint(report([]))\n```\n\n```\nIndexError                                Traceback (most recent call last)\nCell In[1], line 8\n      6     return \"Last: \" + str(best)\n      7 \n----> 8 print(report([]))\n\nCell In[1], line 5, in report(scores)\n      4 def report(scores):\n----> 5     best = last_score(scores)\n\nCell In[1], line 2, in last_score(scores)\n      1 def last_score(scores):\n----> 2     return scores.pop()\n\nIndexError: pop from empty list\n```\n\nWhich function was running, at the **top** of the call stack, when the error came?",
+    "options": [
+      "The cell's own code, on line 8",
+      "`report`, on line 5",
+      "`last_score`, on line 2",
+      "We cannot know: the traceback does not show it."
+    ],
+    "answer": 2,
+    "exp": " A traceback prints the call stack upside down: **most recent call last**. So the\nframe at the bottom of the screen is the top of the call stack: `last_score`, on line 2.\nIt popped the empty list. A is the bottom of the call stack: it was called first, so it is\nprinted first. B is the frame in the middle: `report` called `last_score`, and it waits.\nD is wrong: start at the bottom of the screen, and read up.",
+    "ref": "section 4 of `L10-notes.md`, \"A traceback is the call stack, printed\".",
+    "code": ""
+  },
+  {
     "id": "l11-01",
     "lesson": "L11",
     "src": "l11",
@@ -881,6 +1051,686 @@
     "answer": 0,
     "exp": " That is a queue: it needs the front, and only a `deque` is `O(1)` there. B is a\nstack: a list is already `O(1)` at the back. C needs positions in the middle: a list is\n`O(1)` there, and a `deque` is `O(n)`. D walks once from the start: a list does it in\n`O(n)`, and nothing is removed from the front.",
     "ref": "section 4 of `L11-notes.md`, \"So which one do you use?\".",
+    "code": ""
+  },
+  {
+    "id": "l12-01",
+    "lesson": "L12",
+    "src": "l12",
+    "topic": "",
+    "prompt": "A hash table has 8 slots:\n\n```\nslot:   0   1   2   3   4   5   6   7\n      +---+---+---+---+---+---+---+---+\n      |   |   |   |   |   |   |   |   |\n      +---+---+---+---+---+---+---+---+\n```\n\nThe hash of a key is `29`. Its slot is `29 % 8`. In which slot does the pair go?",
+    "options": [
+      "3",
+      "5",
+      "29",
+      "0"
+    ],
+    "answer": 1,
+    "exp": " `29 % 8` is the remainder of 29 divided by 8. `29 = 3 × 8 + 5`, so the remainder is\n5. A is the 3 in `3 × 8`, not the remainder. C is the hash itself: there is no slot 29.\nD would need a hash like 24 or 32: `24 % 8` is 0.",
+    "ref": "section 2 of `L12-notes.md`, \"Step 3 — `%` turns the number into a slot\".",
+    "code": ""
+  },
+  {
+    "id": "l12-02",
+    "lesson": "L12",
+    "src": "l12",
+    "topic": "",
+    "prompt": "`scores` is a dictionary. With 1,000 names, `scores[\"Mei\"]` takes about the same time as\nwith 10 names. Why?",
+    "options": [
+      "It keeps the keys in sorted order, and uses binary search.",
+      "It compares `\"Mei\"` with every key, but very fast.",
+      "It looks only at the keys that start with `M`.",
+      "It computes the slot of `\"Mei\"` from its hash, and reads only that slot."
+    ],
+    "answer": 3,
+    "exp": " A dictionary hashes the key, takes `%` to get the slot, and reads that slot. None of\nthat work depends on how many keys there are, so a lookup is `O(1)` on average. **Compute\nwhere it is, do not look for it.** A is wrong: a dictionary keeps the order you added the\nkeys, not sorted order, and binary search would be `O(log n)`. B is linear search:\n`O(n)`. C still searches, and many keys can start with `M`.",
+    "ref": "section 2 of `L12-notes.md`, \"Step 4\" and \"A dictionary does all four steps for you\".",
+    "code": ""
+  },
+  {
+    "id": "l12-03",
+    "lesson": "L12",
+    "src": "l12",
+    "topic": "",
+    "prompt": "A hash table has 8 slots. Slot 5 holds one pair:\n\n```\nslot 5:  (\"Wei\", 90)\n```\n\nNow you add `\"Li\"` with the value `75`. Its slot is also 5. In a real hash table, what is\nin slot 5 now?",
+    "options": [
+      "`slot 5:  [(\"Wei\", 90), (\"Li\", 75)]`",
+      "Nothing: Python stops with an error.",
+      "`slot 5:  (\"Li\", 75)` — `\"Wei\"` is lost.",
+      "`slot 5:  (\"Wei\", 90)` — `\"Li\"` is not stored."
+    ],
+    "answer": 0,
+    "exp": " Two keys in the same slot are a **collision**. A collision is normal, not an error,\nso B is wrong. A real table keeps a small list in each slot, so it never loses a pair: C\nand D are wrong. To find `\"Li\"`, the table goes to slot 5 and compares `\"Li\"` with the key\nof each pair there. Collisions are rare, so a lookup is still `O(1)` on average.",
+    "ref": "section 3 of `L12-notes.md`.",
+    "code": ""
+  },
+  {
+    "id": "l12-04",
+    "lesson": "L12",
+    "src": "l12",
+    "topic": "",
+    "prompt": "```python\nboard = {}\n```\n\nWhich line stops with `TypeError: unhashable type: 'list'`?",
+    "options": [
+      "`board[(1, 2)] = \"X\"`",
+      "`board[\"12\"] = \"X\"`",
+      "`board[[1, 2]] = \"X\"`",
+      "`board[12] = [1, 2]`"
+    ],
+    "answer": 2,
+    "exp": " A key must be **immutable**: its hash can never change. A list can change, so it\ncannot be a key. A uses a tuple, which is immutable: this is how you write a row and a\ncolumn as one key. B uses a string, which is immutable too. D is fine: the key is the\nnumber 12, and the **value** is a list. The rule is for keys only.",
+    "ref": "section 4 of `L12-notes.md`.",
+    "code": ""
+  },
+  {
+    "id": "l12-05",
+    "lesson": "L12",
+    "src": "l12",
+    "topic": "",
+    "prompt": "What does this code print?\n\n```python\ntags = set()\ntags.add(\"red\")\ntags.add(\"blue\")\ntags.add(\"red\")\nprint(len(tags), len(set(\"apple\")))\n```",
+    "options": [
+      "`2 4`",
+      "`3 5`",
+      "`2 5`",
+      "`3 4`"
+    ],
+    "answer": 0,
+    "exp": " A set keeps each value once. The second `add(\"red\")` changes nothing, so `tags`\nholds `red` and `blue`: 2 values. `set(\"apple\")` holds the different letters of the word:\n`a`, `p`, `l` and `e`. The two `p` count once, so that is 4. B counts every `add` and every\nletter. C counts the two `p` as two letters. D forgets that `red` was already in the set.",
+    "ref": "section 5 of `L12-notes.md`.",
+    "code": ""
+  },
+  {
+    "id": "l12-06",
+    "lesson": "L12",
+    "src": "l12",
+    "topic": "",
+    "prompt": "This code stops with `AttributeError: 'dict' object has no attribute 'add'`:\n\n```python\nseen = {}\nseen.add(3)\n```\n\nWhich change fixes it?",
+    "options": [
+      "Run the cell a second time.",
+      "Change the second line to `seen.append(3)`.",
+      "Change the first line to `seen = []`.",
+      "Change the first line to `seen = set()`."
+    ],
+    "answer": 3,
+    "exp": " `{}` makes an empty **dictionary**, not an empty set. A dictionary has no `add`. An\nempty set is `set()`. A is wrong: running it again gives the same error. B is wrong: a\ndictionary has no `append` either. C makes a list, and a list has no `add`: the same kind\nof error.",
+    "ref": "section 5 of `L12-notes.md`, and \"Mistakes to avoid\".",
+    "code": ""
+  },
+  {
+    "id": "l12-07",
+    "lesson": "L12",
+    "src": "l12",
+    "topic": "",
+    "prompt": "What happens when this code runs?\n\n```python\nstock = {\"apple\": 4, \"milk\": 0}\nprint(stock.get(\"bread\", 0))\nprint(stock[\"bread\"])\n```",
+    "options": [
+      "It prints `0` twice.",
+      "It stops with `KeyError: 'bread'` on the first `print`.",
+      "It prints `0`, then it stops with `KeyError: 'bread'`.",
+      "It prints `None`, then `0`."
+    ],
+    "answer": 2,
+    "exp": " `stock` has no key `\"bread\"`. `.get(\"bread\", 0)` gives back the default, `0`, with\nno error. `stock[\"bread\"]` asks for a key that is not there, so it stops with `KeyError`.\nA thinks `stock[\"bread\"]` has a default too: it does not. B is wrong: `.get` never stops with\n`KeyError`. D is wrong: the default here is `0`, and the second line stops with an error.",
+    "ref": "section 7 of `L12-notes.md`, \"Pattern 1 — Count\", and \"Mistakes to avoid\".",
+    "code": ""
+  },
+  {
+    "id": "l12-08",
+    "lesson": "L12",
+    "src": "l12",
+    "topic": "",
+    "prompt": "A canteen has a menu and a list of orders:\n\n```python\nmenu = [(\"rice\", 2), (\"soup\", 3), (\"noodles\", 5)]   # (dish, price)\norders = [\"soup\", \"noodles\", \"soup\", \"rice\"]\n# The real canteen has 300 dishes and 1,000 orders.\n```\n\nYou want to print the price of each order: `3`, `5`, `3`, `2`. No loop inside a loop.\nWhich dictionary or set do you build first?",
+    "options": [
+      "`{\"soup\": 2, \"noodles\": 1, \"rice\": 1}`",
+      "`{\"rice\": 2, \"soup\": 3, \"noodles\": 5}`",
+      "`{\"soup\", \"noodles\", \"rice\"}`",
+      "`{2: [\"rice\"], 3: [\"soup\"], 5: [\"noodles\"]}`"
+    ],
+    "answer": 1,
+    "exp": " It maps each dish to its price. Call it `price_of`: then `price_of[\"soup\"]` is `3`.\nYou build it once from `menu`, and each order is one lookup, `O(1)` on average. That is\nabout 300 + 1,000 steps, not 300 × 1,000. This is the pattern **Look up**.\n\n- A counts how many times each dish was ordered: no price.\n- C is a set: it only says which dishes were ordered.\n- D groups the dishes by price. To find the price of `\"soup\"`, you search every list: a\n  loop inside a loop.",
+    "ref": "section 7 of `L12-notes.md`, \"Pattern 3 — Look up\".",
+    "code": ""
+  },
+  {
+    "id": "l12-09",
+    "lesson": "L12",
+    "src": "l12",
+    "topic": "",
+    "prompt": "This code looks for two numbers that add up to `target`. What does it print?\n\n```python\nnumbers = [5, 1, 8, 3]\ntarget = 9\nseen = set()\nfor value in numbers:\n    needed = target - value\n    if needed in seen:\n        break               # a pair is found: stop the loop\n    seen.add(value)\nprint(len(seen))\n```",
+    "options": [
+      "`1`",
+      "`3`",
+      "`2`",
+      "`4`"
+    ],
+    "answer": 2,
+    "exp": "| `value` | `needed` | `needed in seen`? | `seen` afterwards |\n| --- | --- | --- | --- |\n| 5 | 4 | no | {5} |\n| 1 | 8 | no | {5, 1} |\n| 8 | 1 | **yes**: `break` | {5, 1} |\n\nAt 8, `needed` is 1, and 1 is already in `seen`. The loop stops before `seen.add(value)`,\nso 8 is never added: **ask first, then remember**. `seen` holds 5 and 1, so it prints `2`.\n\n- A stops at 1. But at 1, `needed` is 8, and 8 is not in `seen` yet.\n- B adds 8 before the check.\n- D walks the whole list, but the loop stops at 8.",
+    "ref": "section 8 of `L12-notes.md`, \"Ask a different question\".",
+    "code": ""
+  },
+  {
+    "id": "l12-10",
+    "lesson": "L12",
+    "src": "l12",
+    "topic": "",
+    "prompt": "Again, you look for two numbers that add up to `target`. This time the list is sorted:\n\n```python\nnumbers = [1, 3, 4, 6, 9]     # already sorted\ntarget = 10\n```\n\nYour program can use only `O(1)` extra space. Which technique do you choose, and why?",
+    "options": [
+      "Two pointers: `O(n)` time and `O(1)` extra space on a sorted list.",
+      "A set of the values seen: `O(n)` time and `O(1)` extra space.",
+      "A set of the values seen, because a set needs a sorted list.",
+      "Two pointers, because it takes `O(1)` time."
+    ],
+    "answer": 0,
+    "exp": " Two pointers start at both ends of the sorted list and move towards each other:\n`O(n)` time. It\nkeeps only two variables, so `O(1)` extra space.\n\n- B is wrong: a set stores up to `n` values, so `O(n)` extra space.\n- C is wrong: a set needs nothing sorted. That is why it is useful.\n- D is wrong: two pointers can visit every item once, so `O(n)` time.",
+    "ref": "sections 6 and 9 of `L12-notes.md`.",
+    "code": ""
+  },
+  {
+    "id": "l13-01",
+    "lesson": "L13",
+    "src": "l13",
+    "topic": "",
+    "prompt": "A Python list holds 5 numbers. Why is `insert(0, 99)` `O(n)`?",
+    "options": [
+      "Python first checks that 99 is not already in the list.",
+      "The items sit together in one block, so every item already there shifts",
+      "Python sorts the list again after each insert.",
+      "Python walks from the front to find where the list ends."
+    ],
+    "answer": 1,
+    "exp": " A list is one block of memory with no gap. To make room at position 0, all 5 items\nmove one place right. With `n` items, that is `n` moves. A is wrong: `insert` does not\nlook for the value. C is wrong: `insert` never sorts anything. D is wrong: a list knows\nwhere it ends, which is why `append` is `O(1)`.",
+    "ref": "section 1 of `L13-notes.md`.",
+    "code": ""
+  },
+  {
+    "id": "l13-02",
+    "lesson": "L13",
+    "src": "l13",
+    "topic": "",
+    "prompt": "What does each node of a linked list hold?",
+    "options": [
+      "Its value, and its position in the chain.",
+      "Its value, and a reference to the head.",
+      "Only its value: the nodes sit next to each other, like the items of a list.",
+      "Its value, and a reference to the next node."
+    ],
+    "answer": 3,
+    "exp": " A node has two attributes: `value`, and `next`, the reference to the next node. In\nevery drawing, that reference is an arrow. The last node's `next` is `None`. A is wrong: a\nchain stores no positions. You count arrows to find one. B is wrong: no node points back\nat the head. Only variables, like `head`, hold it. C is wrong: the nodes can be anywhere in memory, and only the\narrows keep them in order.",
+    "ref": "sections 1 and 2 of `L13-notes.md`.",
+    "code": ""
+  },
+  {
+    "id": "l13-03",
+    "lesson": "L13",
+    "src": "l13",
+    "topic": "",
+    "prompt": "What does this code print?\n\n```python\nfirst = Node(6)\nsecond = Node(2)\nthird = Node(8)\nfirst.next = second\nsecond.next = third\nhead = first\nprint(head.next.next.value, third.next)\n```",
+    "options": [
+      "`8 None`",
+      "`2 None`",
+      "`6 None`",
+      "`8 6`"
+    ],
+    "answer": 0,
+    "exp": " Read the dots from left to right. `head` is the node holding 6. The first `.next`\nfollows one arrow, to the node holding 2. The second `.next` follows one more arrow, to\nthe node holding 8. `.value` reads it: 8. The code never set `third.next`, so it is still\n`None`, as in every new node. B follows one arrow only. C follows no arrow. D thinks the\nlast node points back to the head, but it points at nothing.",
+    "ref": "section 3 of `L13-notes.md`, \"A chain: the head and the last node\".",
+    "code": ""
+  },
+  {
+    "id": "l13-04",
+    "lesson": "L13",
+    "src": "l13",
+    "topic": "",
+    "prompt": "`head = None` is an empty chain. What happens when this code runs?\n\n```python\nhead = None\nprint(head.value)\n```",
+    "options": [
+      "It prints `None`.",
+      "It prints `0`.",
+      "It stops with `AttributeError: 'NoneType' object has no attribute 'value'`.",
+      "It prints nothing, and goes on."
+    ],
+    "answer": 2,
+    "exp": " An empty chain has no node, so there is no value to read. `head` is `None`, and\n`None` has no attribute `value`. That is why code on a chain checks for the empty chain\nfirst. A and B read a value that is not there. D thinks Python skips the error, but\nthe error stops the program.",
+    "ref": "section 3 of `L13-notes.md`, \"The last node, and the empty chain\", and \"Mistakes to avoid\".",
+    "code": ""
+  },
+  {
+    "id": "l13-05",
+    "lesson": "L13",
+    "src": "l13",
+    "topic": "",
+    "prompt": "`head` is the chain 4, 1, 5.\n\n```python\ncurrent = head\nwhile current is not None:\n    print(current.value)\n    current = current.next\n```\n\nHow many values does it print, and what is `current` after the loop?",
+    "options": [
+      "3 values. `current` is `None`.",
+      "3 values. `current` is back on the node holding 4.",
+      "2 values. `current` is the node holding 5.",
+      "4 values. `current` is `None`."
+    ],
+    "answer": 0,
+    "exp": " Each turn prints the node under your finger, then follows its arrow: 4, then 1,\nthen 5. After 5, `current` moves to `None`, and the loop stops. B is wrong: `current`\nmoved along the chain, and only `head` stays on the first node. C is what happens with\n`while current.next is not None`: that loop stops on the node holding 5, before it prints\nit. D counts `None` as a node, but `None` is the end of the chain.",
+    "ref": "section 4 of `L13-notes.md`.",
+    "code": ""
+  },
+  {
+    "id": "l13-06",
+    "lesson": "L13",
+    "src": "l13",
+    "topic": "",
+    "prompt": "`head` is the chain 4, 1, 5. What does this code print?\n\n```python\ncurrent = head\nwhile current.next is not None:\n    current = current.next\nprint(current.value)\n```",
+    "options": [
+      "`4`",
+      "`1`",
+      "`5`",
+      "It stops with `AttributeError`."
+    ],
+    "answer": 2,
+    "exp": " The loop asks: *does the node under my finger have a next node?* On 4: yes, move\non. On 1: yes, move on. On 5: no, `current.next` is `None`, so the loop stops with\n`current` **on** the last node. The `print` comes after the loop: 5. A never moves. B stops\none node too early. D happens only on an empty chain, where `current` starts as `None`.",
+    "ref": "section 4 of `L13-notes.md`, \"Stopping on the last node\".",
+    "code": ""
+  },
+  {
+    "id": "l13-07",
+    "lesson": "L13",
+    "src": "l13",
+    "topic": "",
+    "prompt": "`current` is on a node in the middle of a chain. Which line changes the chain itself?",
+    "options": [
+      "`current = current.next`",
+      "`current = head`",
+      "`print(current.next.value)`",
+      "`current.next = Node(9)`"
+    ],
+    "answer": 3,
+    "exp": " A line that starts with `current.next =` changes the arrow of the node under your\nfinger. That node now points at a new node, so the chain is different. A and B start with\n`current =`: they only move your finger, and no node changes. C reads the next value and\nchanges nothing.",
+    "ref": "section 4 of `L13-notes.md`, \"Walk with `current`, never with `head`\".",
+    "code": ""
+  },
+  {
+    "id": "l13-08",
+    "lesson": "L13",
+    "src": "l13",
+    "topic": "",
+    "prompt": "A student writes `contains` like this:\n\n```python\ndef contains(head, value):\n    current = head\n    while current is not None:\n        if current.value == value:\n            return True\n        else:\n            return False\n        current = current.next\n    return False\n```\n\n`head` is the chain 4, 1, 5. What does `contains(head, 5)` give back?",
+    "options": [
+      "`True`",
+      "`False`",
+      "`None`",
+      "Nothing: the loop never ends."
+    ],
+    "answer": 1,
+    "exp": " On the head, 4 is not 5, so the `else` runs `return False` at once. The function\nstops on the first node, and it never reaches 5. `return False` belongs **after** the loop,\nonce every node has said no. A is what the `contains` function in\nsection 5 of `L13-notes.md` gives back. C is wrong:\nevery way out of the function returns `True` or `False`. D is wrong: the loop stops at its\nfirst turn.",
+    "ref": "section 5 of `L13-notes.md`, \"Two different middles\".",
+    "code": ""
+  },
+  {
+    "id": "l13-09",
+    "lesson": "L13",
+    "src": "l13",
+    "topic": "",
+    "prompt": "A chain has 1,000 nodes. You need the value at position 600. What do you do, and what does\nit cost?",
+    "options": [
+      "Write `head[600]`. It is `O(1)`, as on a list.",
+      "Walk from the head and follow 600 arrows. It is `O(n)`.",
+      "Compute the address `start + 600 × size`. It is `O(1)`.",
+      "Walk back from the last node. It is `O(1)`."
+    ],
+    "answer": 1,
+    "exp": " A chain has no index. The nodes can be anywhere, so there is nothing to compute\nwith: there are only the head and the arrows. Position 600 is 600 arrows from the head,\nand a position can be as big as `n`. A stops with\n`TypeError: 'Node' object is not subscriptable`. C works on a Python list, because its\nitems sit together. D is wrong: a node has no arrow back, and you keep only the head.",
+    "ref": "section 6 of `L13-notes.md`.",
+    "code": ""
+  },
+  {
+    "id": "l13-10",
+    "lesson": "L13",
+    "src": "l13",
+    "topic": "",
+    "prompt": "A program keeps only the head of a chain. Which job is `O(1)` on this chain, but `O(n)`\non a Python list?",
+    "options": [
+      "Read the value at position `i`.",
+      "Add a value at the end.",
+      "Find a value.",
+      "Insert a value at the front."
+    ],
+    "answer": 3,
+    "exp": " At the front of a chain, you make one new node and change two arrows: the new node\npoints at the old first node, and `head` points at the new node. Nothing moves. A list\nshifts every item. A is the opposite: `O(1)` on a list, and `O(n)` on a chain. B is `O(n)`\non this chain, because it walks to the last node, and `O(1)` on a list. C is `O(n)` on\nboth.",
+    "ref": "section 7 of `L13-notes.md`, and \"What each operation costs\".",
+    "code": ""
+  },
+  {
+    "id": "mcq1a-01",
+    "lesson": "L04",
+    "src": "mcq1a",
+    "topic": "",
+    "prompt": "What does this code print?\n\n```python\nword = \"cat\"\nword.replace(\"c\", \"b\")\nprint(word)\n```",
+    "options": [
+      "`bat`",
+      "`None`",
+      "A `TypeError`",
+      "`cat`"
+    ],
+    "answer": 3,
+    "exp": " A string cannot change. `replace` gives back a **new** string, `\"bat\"`, and\nnothing stores it. So `word` is still `\"cat\"`. The right way:\n`word = word.replace(\"c\", \"b\")`.\n\n- A is what the right way prints. Line 2 does not store the new string.\n- B: `replace` gives back a new string, not `None`.\n- C: calling `replace` is fine. A `TypeError` comes when you try to change one letter,\n  such as `word[0] = \"b\"`.",
+    "ref": "section 6 of `L09-notes.md`, \"What you must know\".",
+    "code": ""
+  },
+  {
+    "id": "mcq1a-02",
+    "lesson": "L04",
+    "src": "mcq1a",
+    "topic": "",
+    "prompt": "What is the time complexity of `repeat_letter`?\n\n```python\ndef repeat_letter(letter, n):\n    result = \"\"\n    for i in range(n):\n        result = result + letter\n    return result\n```",
+    "options": [
+      "`O(n)`",
+      "`O(n²)`",
+      "`O(1)`",
+      "`O(log n)`"
+    ],
+    "answer": 1,
+    "exp": " Each `+` builds a new string and copies everything so far: `1 + 2 + ... + n`\ncharacters. That is about `n² / 2`, so `O(n²)`. The fix: collect the pieces in a list,\nthen `join` them once.\n\n- A counts the `n` turns of the loop, but forgets that each `+` copies the whole string.\n- C: the work grows with `n`.\n- D needs a loop that halves. This loop runs `n` times.",
+    "ref": "section 6 of `L09-notes.md`, \"Building a string\".",
+    "code": ""
+  },
+  {
+    "id": "mcq1a-03",
+    "lesson": "L01",
+    "src": "mcq1a",
+    "topic": "",
+    "prompt": "A method must have some properties to be an algorithm. Which one is **NOT** needed?",
+    "options": [
+      "Anyone can follow every step exactly",
+      "It is written in a programming language",
+      "It always finishes",
+      "It gives the correct answer for every valid input"
+    ],
+    "answer": 1,
+    "exp": " An algorithm is a method, not a program. You can write it in plain English, draw\nit, or run it in your head, as in the guessing game of L01. A, C and D are the three\nproperties that every algorithm must have.\n\n- A is needed. If a step can be done in different ways, such as \"add a little salt\", two\n  people get different results.\n- C is needed. A method that can run forever never gives an answer.\n- D is needed. \"It worked on my example\" is not enough: it must work for every valid\n  input.",
+    "ref": "section 3 of `L09-notes.md`, \"What you must know\".",
+    "code": ""
+  },
+  {
+    "id": "mcq1a-04",
+    "lesson": "L07",
+    "src": "mcq1a",
+    "topic": "",
+    "prompt": "Binary search runs on `[8, 2, 9, 4, 6]`. This list is **not sorted**. What can happen?",
+    "options": [
+      "It is slower, but the answer is always correct",
+      "It can return `-1` for a value that is in the list",
+      "It sorts the list first, then searches",
+      "It always gives an error"
+    ],
+    "answer": 1,
+    "exp": " Binary search uses this rule: too small, look right; too big, look left. The rule\nis only true on a sorted list. Here, the search for `2` returns `-1`: the middle\nitem is `9`, too big, so it throws away the right half, and then `8`, too big again. The\n`2` is never checked.\n\n- A: the problem is not speed. The search throws away the wrong half, so the answer can\n  be wrong.\n- C: binary search never sorts. You must sort the list before you search.\n- D: there is no error. The search runs, and it can give a wrong answer with no warning.",
+    "ref": "section 9 of `L09-notes.md`, \"Binary search needs sorted data\".",
+    "code": ""
+  },
+  {
+    "id": "mcq1a-05",
+    "lesson": "L05",
+    "src": "mcq1a",
+    "topic": "",
+    "prompt": "Bubble sort **with the early exit** runs on 10 items that are **already sorted**. How\nmany comparisons does it make?",
+    "options": [
+      "1",
+      "45",
+      "100",
+      "9"
+    ],
+    "answer": 3,
+    "exp": " On a sorted list, the first pass compares the 9 pairs of neighbours and makes no\nswap. So the sort stops: `n - 1 = 9` comparisons. That is the `O(n)` best case.\n\n- A stops after one pair. A pass compares every pair of neighbours.\n- B is `9 + 8 + ... + 1`: every pass, without the early exit.\n- C is `10 × 10`. Bubble sort never compares an item with itself.",
+    "ref": "section 7 of `L09-notes.md`, \"The early exit\".",
+    "code": ""
+  },
+  {
+    "id": "mcq1a-06",
+    "lesson": "L03",
+    "src": "mcq1a",
+    "topic": "",
+    "prompt": "What does this code print?\n\n```python\na = [4, 6, 7]\nb = a\nlast = b.pop()\nprint(a, last)\n```",
+    "options": [
+      "`[4, 6] 7`",
+      "`[4, 6, 7] 7`",
+      "`[6, 7] 4`",
+      "`[4, 6, 7] None`"
+    ],
+    "answer": 0,
+    "exp": " `b = a` does not copy the list. It gives the same list a second name. `b.pop()`\nremoves `7` from that one list and gives it back. So `last` is `7`, and `a` is\n`[4, 6]`.\n\n- B is what you get if `b` is a copy. To copy a list, write `b = a[:]`.\n- C removes the first item. `pop()` with no position removes the last one.\n- D forgets that `pop` gives back the item it removed. `append` gives back `None`, but\n  `pop` does not.",
+    "ref": "section 5 of `L09-notes.md`, \"Two names, and what the methods give back\".",
+    "code": ""
+  },
+  {
+    "id": "mcq1a-07",
+    "lesson": "L08",
+    "src": "mcq1a",
+    "topic": "",
+    "prompt": "`reads_the_same(\"level\")` runs. How many times does it compare two letters?\n\n```python\ndef reads_the_same(word):\n    left = 0\n    right = len(word) - 1\n    while left < right:\n        if word[left] != word[right]:\n            return False\n        left = left + 1\n        right = right - 1\n    return True\n```",
+    "options": [
+      "1",
+      "2",
+      "3",
+      "5"
+    ],
+    "answer": 1,
+    "exp": " The loop runs while `left < right`.\n\n| `left` | `right` | Letters | Compare? |\n| --- | --- | --- | --- |\n| 0 | 4 | `l` and `l` | yes, the same |\n| 1 | 3 | `e` and `e` | yes, the same |\n| 2 | 2 | `v` | no: `left < right` is false, the loop stops |\n\n- A stops after the first pair. The loop goes on while `left < right`.\n- C also compares the middle `v` with itself. With `<`, the loop stops when the pointers\n  meet.\n- D counts every letter. Each comparison checks two letters, one from each end.",
+    "ref": "section 10 of `L09-notes.md`, \"From both ends\".",
+    "code": ""
+  },
+  {
+    "id": "mcq1a-08",
+    "lesson": "L03",
+    "src": "mcq1a",
+    "topic": "",
+    "prompt": "An array starts at address 2000. Each item takes 8 cells. What is the address of\n**position 5**?",
+    "options": [
+      "2005",
+      "2013",
+      "2040",
+      "2048"
+    ],
+    "answer": 2,
+    "exp": " The address is start + position × size of one item: `2000 + 5 × 8 = 2040`. The\ncomputer calculates the address, with no search. That is why `items[i]` is `O(1)`.\n\n- A is what you get if you add the position and forget the size of one item.\n- B is what you get if you add the position and the size: `2000 + 5 + 8`. You must\n  multiply them.\n- D is position 6: `2000 + 6 × 8`. Before position 5 there are 5 items, positions 0 to 4,\n  so you skip `5 × 8` cells.",
+    "ref": "section 5 of `L09-notes.md`, \"What you must know\".",
+    "code": ""
+  },
+  {
+    "id": "mcq1a-09",
+    "lesson": "L03",
+    "src": "mcq1a",
+    "topic": "",
+    "prompt": "A list is built from `n` numbers. Each number is added at the **front** with\n`items.insert(0, number)`. What is the cost of building the whole list?",
+    "options": [
+      "`O(1)`",
+      "`O(n)`",
+      "`O(log n)`",
+      "`O(n²)`"
+    ],
+    "answer": 3,
+    "exp": " At the front, all the other items move one place, so one `insert(0, ...)` is\n`O(n)`. The list grows from 0 to `n` items, so the moves are `0 + 1 + 2 + ... + (n - 1)`:\nabout `n² / 2`, so `O(n²)`, as in Question 2.\n\n- A is the cost of one `append`. At the end, nothing moves.\n- B counts the `n` inserts, but forgets that each one moves the items already in the list.\n- C needs a loop that halves. Nothing halves here.",
+    "ref": "section 5 of `L09-notes.md`, \"What each operation costs\".",
+    "code": ""
+  },
+  {
+    "id": "mcq1a-10",
+    "lesson": "L08",
+    "src": "mcq1a",
+    "topic": "",
+    "prompt": "What does this code print?\n\n```python\ndef remove_value(numbers, unwanted):\n    slow = 0\n    for fast in range(len(numbers)):\n        if numbers[fast] != unwanted:\n            numbers[slow] = numbers[fast]\n            slow = slow + 1\n    return slow\n\nprint(remove_value([5, 1, 5, 2], 5))\n```",
+    "options": [
+      "`0`",
+      "`4`",
+      "`2`",
+      "`[1, 2]`"
+    ],
+    "answer": 2,
+    "exp": " `slow` counts the kept values. The two `5`s are not kept. `1` and `2` are kept,\nso `slow` ends at `2`. The function returns `slow`, a number.\n\n| `fast` | `numbers[fast]` | Keep it? | `slow` after |\n| --- | --- | --- | --- |\n| 0 | 5 | no | 0 |\n| 1 | 1 | yes | 1 |\n| 2 | 5 | no | 1 |\n| 3 | 2 | yes | 2 |\n\n- A is `slow` at the start. It goes up by 1 for each kept value.\n- B is the length of the list. The list does not get shorter, but the function returns\n  how many values it kept.\n- D are the kept values. The function returns `slow`, a number, not a list.",
+    "ref": "section 10 of `L09-notes.md`, \"Slow and fast\".",
+    "code": ""
+  },
+  {
+    "id": "mcq1b-01",
+    "lesson": "L04",
+    "src": "mcq1b",
+    "topic": "",
+    "prompt": "What is the time complexity of `copy_text`?\n\n```python\ndef copy_text(text):\n    result = \"\"\n    for letter in text:\n        result = result + letter\n    return result\n```",
+    "options": [
+      "`O(n)`",
+      "`O(1)`",
+      "`O(log n)`",
+      "`O(n²)`"
+    ],
+    "answer": 3,
+    "exp": " Each `+` builds a new string and copies everything so far: `1 + 2 + ... + n`\ncharacters. That is about `n² / 2`, so `O(n²)`. The fix: collect the pieces in a list,\nthen `join` them once.\n\n- A counts the `n` turns of the loop, but forgets that each `+` copies the whole string.\n- B: the work grows with `n`.\n- C needs a loop that halves. This loop runs `n` times.",
+    "ref": "section 6 of `L09-notes.md`, \"Building a string\".",
+    "code": ""
+  },
+  {
+    "id": "mcq1b-02",
+    "lesson": "L02",
+    "src": "mcq1b",
+    "topic": "",
+    "prompt": "What is the time complexity of `doubling_steps`?\n\n```python\ndef doubling_steps(n):\n    size = 1\n    steps = 0\n    while size < n:\n        size = size * 2\n        steps = steps + 1\n    return steps\n```",
+    "options": [
+      "`O(log n)`",
+      "`O(n)`",
+      "`O(n²)`",
+      "`O(1)`"
+    ],
+    "answer": 0,
+    "exp": " `size` doubles on every turn: 1, 2, 4, 8, 16, ... until it reaches `n`. Count the\nturns from both ends:\n\n- 1 → 2 → 4 → 8 → 16: the loop doubles 4 times.\n- 16 → 8 → 4 → 2 → 1: you halve 4 times.\n\nSame count. A loop that halves is `O(log n)`, so a loop that doubles is `O(log n)` too.\nFor `n = 1,000,000`, that is about 20 turns.\n\n- B is the cost of a loop that adds 1 to `size` on every turn. This loop doubles it.\n- C needs a loop inside a loop. There is only one loop.\n- D: the number of turns grows with `n`, from about 10 for 1,000 to about 20 for\n  1,000,000.",
+    "ref": "section 4 of `L09-notes.md`, \"Reading loops\".",
+    "code": ""
+  },
+  {
+    "id": "mcq1b-03",
+    "lesson": "L07",
+    "src": "mcq1b",
+    "topic": "",
+    "prompt": "Binary search runs on `[3, 8, 12, 17, 25, 31, 40, 46, 58]` and looks for `12`. Which\nvalues does it compare with `12`, in order?\n\n```python\ndef binary_search(numbers, target):\n    low = 0\n    high = len(numbers) - 1\n    while low <= high:\n        mid = (low + high) // 2\n        if numbers[mid] == target:\n            return mid\n        if numbers[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1\n```",
+    "options": [
+      "`3, 8, 12`",
+      "`25, 12`",
+      "`25, 8, 12`",
+      "`25, 17, 12`"
+    ],
+    "answer": 2,
+    "exp": "| Step | `low` | `high` | `mid` | `numbers[mid]` | What happens |\n| --- | --- | --- | --- | --- | --- |\n| 1 | 0 | 8 | 4 | `25` | too big: `high = 3` |\n| 2 | 0 | 3 | 1 | `8` | too small: `low = 2` |\n| 3 | 2 | 3 | 2 | `12` | found |\n\n- A is linear search: it checks from the start, one item at a time.\n- B goes straight from `25` to `12`. After `25`, `high = mid - 1 = 3`, so `mid` is\n  `(0 + 3) // 2 = 1`: the `8`.\n- D takes the item next to `25`. Binary search jumps to the middle of what is left.",
+    "ref": "section 9 of `L09-notes.md`, \"Binary search\".",
+    "code": ""
+  },
+  {
+    "id": "mcq1b-04",
+    "lesson": "L04",
+    "src": "mcq1b",
+    "topic": "",
+    "prompt": "What does this code print?\n\n```python\nname = \"ada\"\nname.upper()\nprint(name)\n```",
+    "options": [
+      "`ada`",
+      "`ADA`",
+      "`None`",
+      "A `TypeError`"
+    ],
+    "answer": 0,
+    "exp": " A string cannot change. `upper` gives back a **new** string, `\"ADA\"`, and nothing\nstores it. So `name` is still `\"ada\"`. The right way: `name = name.upper()`.\n\n- B is what the right way prints. Line 2 does not store the new string.\n- C: `upper` gives back a new string, not `None`.\n- D: calling `upper` is fine. A `TypeError` comes when you try to change one letter,\n  such as `name[0] = \"A\"`.",
+    "ref": "section 6 of `L09-notes.md`, \"What you must know\".",
+    "code": ""
+  },
+  {
+    "id": "mcq1b-05",
+    "lesson": "L01",
+    "src": "mcq1b",
+    "topic": "",
+    "prompt": "Which sentence about an algorithm is **true**?",
+    "options": [
+      "It must be written in Python",
+      "It only needs to work for some inputs",
+      "It can be written in plain English",
+      "It may never finish"
+    ],
+    "answer": 2,
+    "exp": " An algorithm is a method, not a program. You can write it in plain English, draw\nit, or run it in your head, as in the guessing game of L01.\n\n- A: Python is one way to write an algorithm down. It is not the only way.\n- B: an algorithm is correct for every valid input, not only for some.\n- D: an algorithm always finishes. A method that can run forever never gives an answer.",
+    "ref": "section 3 of `L09-notes.md`, \"What you must know\".",
+    "code": ""
+  },
+  {
+    "id": "mcq1b-06",
+    "lesson": "L02",
+    "src": "mcq1b",
+    "topic": "",
+    "prompt": "What is the **space** complexity of `copy_list`? Space complexity is the **extra**\nmemory the function uses.\n\n```python\ndef copy_list(numbers):\n    copy = []\n    for number in numbers:\n        copy.append(number)\n    return copy\n```",
+    "options": [
+      "`O(1)`",
+      "`O(log n)`",
+      "`O(n²)`",
+      "`O(n)`"
+    ],
+    "answer": 3,
+    "exp": " The function builds a new list, `copy`, of `n` items. That is `n` items of extra\nmemory: `O(n)`. Space counts what the function makes, not the input it was given.\n\n- A is the space of a function that keeps one variable whatever `n` is, such as a total.\n- B: the new list has `n` items, not about `log n`.\n- C would need `n` new items for each of the `n` items. Here each item is copied once.",
+    "ref": "section 4 of `L09-notes.md`, \"Time and space\".",
+    "code": ""
+  },
+  {
+    "id": "mcq1b-07",
+    "lesson": "L03",
+    "src": "mcq1b",
+    "topic": "",
+    "prompt": "What does this code print?\n\n```python\na = [5, 2]\nb = a\nb.append(9)\nprint(a)\n```",
+    "options": [
+      "`[5, 2]`",
+      "`None`",
+      "`[9, 5, 2]`",
+      "`[5, 2, 9]`"
+    ],
+    "answer": 3,
+    "exp": " `b = a` does not copy the list. It gives the same list a second name. So `append`\nthrough `b` changes `a` too.\n\n- A is what you get if `b` is a copy. To copy a list, write `b = a[:]`.\n- B: `append` gives back `None`, but this code prints `a`, the list.\n- C adds `9` at the front. `append` adds at the end.",
+    "ref": "section 5 of `L09-notes.md`, \"Two names, and what the methods give back\".",
+    "code": ""
+  },
+  {
+    "id": "mcq1b-08",
+    "lesson": "L02",
+    "src": "mcq1b",
+    "topic": "",
+    "prompt": "What is the **best-case** time complexity of `first_negative`?\n\n```python\ndef first_negative(numbers):\n    for number in numbers:\n        if number < 0:\n            return number\n    return None\n```",
+    "options": [
+      "`O(n)`",
+      "`O(n²)`",
+      "`O(1)`",
+      "`O(log n)`"
+    ],
+    "answer": 2,
+    "exp": " The best case is the input that makes the function the fastest. If the first\nnumber is negative, the function returns after one check, whatever `n` is: `O(1)`.\n\n- A is the worst case: there is no negative number, or only the last one is negative.\n  Without the word \"best\", A would be the answer.\n- B needs a loop inside a loop. There is only one loop.\n- D needs a loop that halves. Nothing halves here.",
+    "ref": "section 4 of `L09-notes.md`, \"Best, worst and average case\".",
+    "code": ""
+  },
+  {
+    "id": "mcq1b-09",
+    "lesson": "L04",
+    "src": "mcq1b",
+    "topic": "",
+    "prompt": "What does this code print?\n\n```python\ntext = \"blue sky\"\nprint(text.find(\"red\"))\n```",
+    "options": [
+      "`-1`",
+      "`0`",
+      "`None`",
+      "A `ValueError`"
+    ],
+    "answer": 0,
+    "exp": " `find` gives back the position where the text starts, or `-1` when it is not\nthere. `\"red\"` is not in `\"blue sky\"`, so `find` gives back `-1`.\n\n- B would mean that `\"red\"` starts at position 0, at the very start of the text.\n- C: `find` always gives back a number, never `None`.\n- D: `find` gives no error when the text is not there. That is what the `-1` is for.",
+    "ref": "section 6 of `L09-notes.md`, \"`split`, `join` and `find`\".",
+    "code": ""
+  },
+  {
+    "id": "mcq1b-10",
+    "lesson": "L08",
+    "src": "mcq1b",
+    "topic": "",
+    "prompt": "`reverse_in_place` puts `left` at the first position and `right` at the last. On each\nturn, it swaps the two items, then moves both pointers one step towards the middle. It\nstops when they meet. What is its time complexity on `n` items?",
+    "options": [
+      "`O(n²)`",
+      "`O(n)`",
+      "`O(log n)`",
+      "`O(1)`"
+    ],
+    "answer": 1,
+    "exp": " Each turn moves both pointers one step, and each pointer moves one way only.\nTogether they walk over the `n` positions, so they meet after about `n / 2` turns. Drop\nthe ½, as `2n` becomes `n`: `O(n)`.\n\n- A needs a loop inside a loop. Here there is one loop, and each turn is one swap.\n- C would need the pointers to jump over half of what is left, as in binary search. Here\n  they move one step at a time.\n- D: the number of turns grows with `n`.",
+    "ref": "section 10 of `L09-notes.md`, \"Why two pointers is `O(n)`\".",
     "code": ""
   }
 ]

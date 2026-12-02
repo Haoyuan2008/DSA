@@ -245,7 +245,7 @@ main#app{margin-left:var(--rail);padding:34px 40px 60px;max-width:960px}
   <a href="javascript:void(0)" class="brand" id="brandBtn" style="color:inherit;text-decoration:none">
     <span class="logo">DS</span>
     <b>DSA 复习道场</b>
-    <small>DSA1 · L01–L11</small>
+    <small>DSA1 · L01–L13</small>
   </a>
   <nav id="nav"></nav>
   <div class="hud" id="hud"></div>
@@ -432,7 +432,7 @@ VIEWS.home = function(){
       +'</a>';
   }).join('');
   $('#app').innerHTML =
-    '<div class="page-head"><h1>DSA 复习道场</h1><p>刷题 · 错题本 · 模拟考 · 快速复习 —— 覆盖 L01–L11，共 '+total+' 题，已完成 '+done+' 题。</p></div>'
+    '<div class="page-head"><h1>DSA 复习道场</h1><p>刷题 · 错题本 · 模拟考 · 快速复习 —— 覆盖 L01–L13，共 '+total+' 题，已完成 '+done+' 题。</p></div>'
     +'<div class="toolbar"><button class="btn" data-go="practice">开始练习</button><button class="btn amber" data-go="exam">来一场模拟考</button><button class="btn ghost" data-go="review">快速复习</button></div>'
     +'<div class="grid">'+cards+'</div>';
   $('#app').querySelectorAll('.les-card').forEach(c => c.onclick = () => go('practice',{lesson:c.dataset.les}));
@@ -443,25 +443,40 @@ VIEWS.home = function(){
 VIEWS.practice = function(){
   const pool = allQuestions();
   let filter = ctx.lesson || 'all';
+  // 默认"只刷未掌握"（排除已答对的题）；用户可切换"全部"
+  let mode = ctx.mode || 'new';
   const lesList = ['all'].concat(LESSONS.map(l=>l.id));
-  const qs = filter==='all' ? pool : pool.filter(q=>q.lesson===filter);
+  const byLesson = filter==='all' ? pool : pool.filter(q=>q.lesson===filter);
+  const mastered = id => { const a = S.att[id]; return a && a.r > 0 && a.last === true; };
+  const qs = mode==='new' ? byLesson.filter(q => !mastered(q.id)) : byLesson;
 
   const chips = lesList.map(id => {
     const label = id==='all' ? '全部' : (id + ' · ' + (lessonById[id] ? lessonById[id].en : ''));
     return '<button class="chip '+(filter===id?'on':'')+'" data-les="'+id+'">'+label+'</button>';
   }).join('');
 
+  const modeChips =
+    '<button class="chip '+(mode==='new'?'on':'')+'" data-mode="new">只刷未掌握</button>'
+    +'<button class="chip '+(mode==='all'?'on':'')+'" data-mode="all">全部题目</button>';
+
   $('#app').innerHTML =
-    '<div class="page-head"><h1>练习</h1><p>共 '+qs.length+' 题 · 点击选项立即判分 · 答对 +XP，答错自动进错题本。</p></div>'
+    '<div class="page-head"><h1>练习</h1><p>共 '+qs.length+' 题 · 点击选项立即判分 · 答对 +XP，答错自动进错题本。默认<b>只刷未掌握</b>（做对的题不再出现）。</p></div>'
     +'<div class="toolbar" id="lesFilter">'+chips+'</div>'
+    +'<div class="toolbar" id="modeFilter">'+modeChips+'</div>'
     +'<div id="quiz"></div>'
     +'<div style="text-align:center;margin-top:20px"><button class="btn ghost" id="reshuffle">随机打乱顺序</button></div>';
 
-  $('#lesFilter').querySelectorAll('.chip').forEach(c => c.onclick = () => go('practice',{lesson:c.dataset.les}));
+  $('#lesFilter').querySelectorAll('.chip').forEach(c => c.onclick = () => go('practice',{lesson:c.dataset.les, mode}));
+  $('#modeFilter').querySelectorAll('.chip').forEach(c => c.onclick = () => go('practice',{lesson:filter, mode:c.dataset.mode}));
+
   let order = shuffle(qs);
   $('#reshuffle').onclick = () => { renderQuiz(shuffle(qs)); toast('已打乱顺序'); };
 
   function renderQuiz(list){
+    if(!list.length){
+      $('#quiz').innerHTML = '<div class="card" style="text-align:center;color:var(--dim);margin-top:16px">🎉 这一章你已经全部掌握啦！切到「全部题目」可重刷，或换个章节。</div>';
+      return;
+    }
     $('#quiz').innerHTML = list.map((q,i) => renderQuestion(q, i+1)).join('');
     $('#quiz').querySelectorAll('.opt').forEach(o => o.onclick = () => pick(o, o.dataset.id, +o.dataset.idx));
     $('#quiz').querySelectorAll('[data-confirm]').forEach(b => b.onclick = () => confirmMulti(b.dataset.confirm));
@@ -572,7 +587,7 @@ VIEWS.exam = function(){
     if(idx >= N) return finish();
     const q = paper[idx];
     $('#app').innerHTML =
-      '<div class="page-head"><h1>模拟考 · '+(scope==='mcq1'?'MCQ1 范围 (L01–L08)':'全部 L01–L11')+'</h1><p>第 '+(idx+1)+' / '+N+' 题 · 已用时 <span id="timer">0:00</span></p></div>'
+      '<div class="page-head"><h1>模拟考 · '+(scope==='mcq1'?'MCQ1 范围 (L01–L08)':'全部 L01–L13')+'</h1><p>第 '+(idx+1)+' / '+N+' 题 · 已用时 <span id="timer">0:00</span></p></div>'
       + renderQuestion(q, idx+1)
       +'<div style="text-align:right;margin-top:6px"><button class="btn ghost" id="skipBtn">跳过</button></div>';
     $('#app').querySelectorAll('.opt').forEach(o => o.onclick = () => { if(!o.classList.contains('disabled')){ pickExam(o, o.dataset.id, +o.dataset.idx); } });

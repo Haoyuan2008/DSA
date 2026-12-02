@@ -24,14 +24,29 @@ BASE = r"C:\courses\algo1\dsa1"
 SOURCES = [
     ("L05", "l05", os.path.join(BASE, "L05", "L05-quiz.md")),
     ("L09", "l09", os.path.join(BASE, "L09", "L09-quiz.md")),
-    ("L11", "l11", os.path.join(BASE, "L11", "L11-quiz.md")),
+    ("L10", "l10", os.path.join(BASE, "quizzes", "L10-quiz.md")),
+    ("L11", "l11", os.path.join(BASE, "quizzes", "L11-quiz.md")),
+    ("L12", "l12", os.path.join(BASE, "quizzes", "L12-quiz.md")),
+    ("L13", "l13", os.path.join(BASE, "quizzes", "L13-quiz.md")),
+    ("MCQ1-A", "mcq1a", os.path.join(BASE, "quizzes", "MCQ1-A-quiz.md")),
+    ("MCQ1-B", "mcq1b", os.path.join(BASE, "quizzes", "MCQ1-B-quiz.md")),
 ]
 
 
 def infer_lesson(ref, src):
-    """Infer L01..L11 from the 'Read again' pointer."""
-    if src == "l11":
-        return "L11"
+    """Infer L01..L13 from the 'Read again' pointer."""
+    # The quiz title's own lesson is the strongest signal for direct-lesson quizzes.
+    direct = {"l10": "L10", "l11": "L11", "l12": "L12", "l13": "L13"}
+    if src in direct:
+        return direct[src]
+    # mcq1a / mcq1b point at "L09 notes, section N" (section 3..10 -> L01..L08)
+    if src in ("mcq1a", "mcq1b"):
+        m = re.search(r"section\s+(\d+)", ref or "")
+        if m:
+            sec = int(m.group(1))
+            if 3 <= sec <= 10:
+                return "L%02d" % (sec - 2)
+        return "L00"
     # l09 quiz points at "L09 notes, section N" where section 3 -> L01 ... 10 -> L08
     if src == "l09":
         m = re.search(r"section\s+(\d+)", ref or "")
@@ -71,8 +86,10 @@ def parse_one(block, num, src):
     prompt_start = opt_spans[0][0] if opt_spans else len(body)
     prompt = body[:prompt_start]
     prompt = clean_blank_lines(prompt)
-    # remove the "### Question N" heading if present
-    prompt = re.sub(r"^###\s+Question\s+\d+\s*", "", prompt)
+    # remove the "### Question N" heading, with any trailing "· paper question ..." note
+    prompt = re.sub(r"^###\s+Question\s+\d+[^\n]*", "", prompt)
+    # MCQ1 quizzes: the split leaves a leading "· paper question N (x+/y)" fragment
+    prompt = re.sub(r"^\s*·\s*paper\s+question\s+\d+\s*\([^)]*\)\s*", "", prompt)
     prompt = clean_blank_lines(prompt)
 
     # ---- answer + explanation from the details block
@@ -117,7 +134,7 @@ def main():
     for label, src, path in SOURCES:
         with open(path, encoding="utf-8") as f:
             text = f.read()
-        parts = re.split(r"\n### Question \d+\n", text)
+        parts = re.split(r"\n### Question \d+", text)
         # parts[0] is the intro text; drop it
         for i, block in enumerate(parts[1:], 1):
             try:
