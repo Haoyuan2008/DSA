@@ -380,6 +380,7 @@ function lessonStat(id){
 /* ================= 导航 ================= */
 const TABS = [['home','道场'],['practice','练习'],['exam','模拟考'],['mistakes','错题本'],['stats','看板'],['ranking','排行榜'],['review','快速复习'],['add','加题'],['guide','教程']];
 let tab='home', ctx={};
+let practiceNext = null;  // 当前练习视图的「下一题」回调（由 VIEWS.practice 设置）
 
 function hud(){
   const lv=level(), cur=20*(lv-1)*(lv-1), nxt=20*lv*lv;
@@ -439,7 +440,7 @@ VIEWS.home = function(){
   $('#app').querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
 };
 
-/* ---- 练习 ---- */
+/* ---- 练习（逐题） ---- */
 VIEWS.practice = function(){
   const pool = allQuestions();
   let filter = ctx.lesson || 'all';
@@ -461,7 +462,7 @@ VIEWS.practice = function(){
     +'<button class="chip '+(mode==='all'?'on':'')+'" data-mode="all">全部题目</button>';
 
   $('#app').innerHTML =
-    '<div class="page-head"><h1>练习</h1><p>共 '+qs.length+' 题 · 点击选项立即判分 · 答对 +XP，答错自动进错题本。默认<b>只刷新题</b>：做过的题（无论对错）不再出现，错题去「错题本」单独刷。</p></div>'
+    '<div class="page-head"><h1>练习</h1><p>逐题进行：每次只显示一题，提交后显示答案与解析，看完点「下一题」再继续。答对 +XP，答错自动进错题本。默认<b>只刷新题</b>：做过的题不再出现，错题去「错题本」单独刷。</p></div>'
     +'<div class="toolbar" id="lesFilter">'+chips+'</div>'
     +'<div class="toolbar" id="modeFilter">'+modeChips+'</div>'
     +'<div id="quiz"></div>'
@@ -470,22 +471,42 @@ VIEWS.practice = function(){
   $('#lesFilter').querySelectorAll('.chip').forEach(c => c.onclick = () => go('practice',{lesson:c.dataset.les, mode}));
   $('#modeFilter').querySelectorAll('.chip').forEach(c => c.onclick = () => go('practice',{lesson:filter, mode:c.dataset.mode}));
 
-  let order = shuffle(qs);
-  $('#reshuffle').onclick = () => { renderQuiz(shuffle(qs)); toast('已打乱顺序'); };
+  let queue = shuffle(qs);   // 本轮题序（快照）
+  let idx = 0;               // 当前题下标
 
-  function renderQuiz(list){
-    if(!list.length){
-      $('#quiz').innerHTML = '<div class="card" style="text-align:center;color:var(--dim);margin-top:16px">🎉 这一章你已经全部掌握啦！切到「全部题目」可重刷，或换个章节。</div>';
-      return;
-    }
-    $('#quiz').innerHTML = list.map((q,i) => renderQuestion(q, i+1)).join('');
+  // 只渲染当前一题，并且只绑定当前题的事件，避免重复绑定
+  function renderOne(){
+    if(idx >= queue.length){ renderDone(); return; }
+    const q = queue[idx];
+    const label = '第 '+(idx+1)+' / '+queue.length+' 题';
+    $('#quiz').innerHTML = renderQuestion(q, label);
     $('#quiz').querySelectorAll('.opt').forEach(o => o.onclick = () => pick(o, o.dataset.id, +o.dataset.idx));
     $('#quiz').querySelectorAll('[data-confirm]').forEach(b => b.onclick = () => confirmMulti(b.dataset.confirm));
+    // 「全部题目」模式重刷已答过的题：解析已随 renderQuestion 渲染，补一个「下一题」按钮，避免卡住
+    const card = $('#quiz').querySelector('.q-card');
+    if(card && card.querySelector('.feedback')) appendNextBtn(card);
   }
-  renderQuiz(order);
+  function nextQuestion(){ idx++; renderOne(); }
+  function renderDone(){
+    $('#quiz').innerHTML =
+      '<div class="card" style="text-align:center;margin-top:16px">'
+      +'<div style="font-family:var(--disp);font-size:26px;font-weight:800;color:var(--coral-d);margin-bottom:8px">本轮完成！</div>'
+      +'<div style="color:var(--dim);font-size:14px;margin-bottom:16px">错题去「错题本」重刷，或切「全部题目」回顾。</div>'
+      +'<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">'
+      +'<button class="btn" data-restart>再来一轮</button>'
+      +'<button class="btn ghost" data-home>回道场</button>'
+      +'</div></div>';
+    $('#quiz').querySelector('[data-restart]').onclick = () => { queue = shuffle(qs); idx = 0; renderOne(); toast('新的一轮开始'); };
+    $('#quiz').querySelector('[data-home]').onclick = () => go('home');
+  }
+  // 注册「下一题」回调，供 pick / confirmMulti 判分后追加按钮
+  practiceNext = nextQuestion;
+  $('#reshuffle').onclick = () => { queue = shuffle(qs); idx = 0; renderOne(); toast('已打乱顺序，重新开始'); };
+  renderOne();
 };
 
 function renderQuestion(q, no){
+  const noLabel = (typeof no === 'number') ? ('#'+no) : no;
   const meta = lessonById[q.lesson];
   const col = meta ? meta.color : '#c98a3d';
   const multi = Array.isArray(q.answer);
@@ -512,11 +533,20 @@ function renderQuestion(q, no){
   const confirm = (multi && !answered) ? '<div class="confirm-wrap" style="margin-top:12px"><button class="btn small" data-confirm="'+q.id+'">确认答案</button></div>' : '';
 
   return '<div class="q-card" id="q-'+q.id+'">'
-    +'<div class="q-top"><span class="q-no">#'+no+'</span><span class="q-lesson" style="background:'+col+'">'+q.lesson+'</span><span class="q-tag">'+esc(q.topic||'')+'</span>'+(multi?'<span class="q-tag" style="background:#eef3e4;color:#6b9b57">多选</span>':'')+(q.src==='gen'?'<span class="q-tag" style="background:#eef3e4;color:#6b9b57">补充题</span>':(q.src==='l09'||q.src==='l05'||q.src==='l11'?'<span class="q-tag" style="background:#eef3e4;color:#6b9b57">真题</span>':''))+'</div>'
+    +'<div class="q-top"><span class="q-no">'+noLabel+'</span><span class="q-lesson" style="background:'+col+'">'+q.lesson+'</span><span class="q-tag">'+esc(q.topic||'')+'</span>'+(multi?'<span class="q-tag" style="background:#eef3e4;color:#6b9b57">多选</span>':'')+(q.src==='gen'?'<span class="q-tag" style="background:#eef3e4;color:#6b9b57">补充题</span>':(q.src==='l09'||q.src==='l05'||q.src==='l11'?'<span class="q-tag" style="background:#eef3e4;color:#6b9b57">真题</span>':''))+'</div>'
     +(q.code?'<pre><code>'+highlight(q.code)+'</code></pre>':'')
     +'<div class="q-prompt">'+md(q.prompt)+'</div>'
     +opts + confirm + fb
     +'</div>';
+}
+
+/* 逐题模式：判分后追加「看完了，下一题」按钮，题目与解析保留在页面 */
+function appendNextBtn(card){
+  if(!card || tab!=='practice' || typeof practiceNext!=='function') return;
+  if(card.querySelector('[data-next]')) return;
+  card.insertAdjacentHTML('beforeend', '<div style="margin-top:14px;text-align:center"><button class="btn" data-next>看完了，下一题 →</button></div>');
+  const nextBtn = card.querySelector('[data-next]');
+  if(nextBtn) nextBtn.onclick = practiceNext;
 }
 
 function pick(el, id, idx){
@@ -536,18 +566,6 @@ function pick(el, id, idx){
   const res = record(q, ok, !!(S.att[id] && (S.att[id].r>0 || S.att[id].w>0)));
   S.att[id].chosen = idx;
   save();
-  // 做过后（无论对错）在"只刷新题"模式下即时移除；答错时该题已进错题本
-  if(tab==='practice' && ctx.mode !== 'all'){
-    const cardEl = $('#q-'+id);
-    if(cardEl){ cardEl.style.opacity='0'; cardEl.style.transition='opacity .25s'; }
-    setTimeout(()=>{
-      const c = $('#q-'+id); if(c) c.remove();
-      const quiz = $('#quiz');
-      if(quiz && !quiz.querySelector('.q-card')){
-        quiz.innerHTML = '<div class="card" style="text-align:center;color:var(--dim);margin-top:16px">🎉 新题都刷完啦！错题去「错题本」重刷，或切「全部题目」回顾。</div>';
-      }
-    }, 260);
-  }
   card.querySelectorAll('.opt').forEach((o,i)=>{
     o.classList.add('disabled');
     const correct = q.answer===i;
@@ -558,6 +576,7 @@ function pick(el, id, idx){
   if(ok && res.xp) fbHtml += ' <span style="font-size:12px;color:var(--amber-d)">+'+res.xp+' XP</span>';
   fbHtml += '</div>'+md(q.exp)+(q.ref?'<div class="ref">↩ '+esc(q.ref)+'</div>':'')+'</div>';
   card.insertAdjacentHTML('beforeend', fbHtml);
+  appendNextBtn(card);
   if(res.filedMistake) toast('已加入错题本');
   if(tab==='mistakes' && ok) setTimeout(()=>{ if(tab==='mistakes') VIEWS.mistakes(); }, 1200);
   hud();
@@ -583,19 +602,8 @@ function confirmMulti(id){
   if(ok && res.xp) fbHtml += ' <span style="font-size:12px;color:var(--amber-d)">+'+res.xp+' XP</span>';
   fbHtml += '</div>'+md(q.exp)+(q.ref?'<div class="ref">↩ '+esc(q.ref)+'</div>':'')+'</div>';
   card.insertAdjacentHTML('beforeend', fbHtml);
+  appendNextBtn(card);
   if(res.filedMistake) toast('已加入错题本');
-  // 做过后（无论对错）在"只刷新题"模式下即时移除
-  if(tab==='practice' && ctx.mode !== 'all'){
-    const cardEl = $('#q-'+id);
-    if(cardEl){ cardEl.style.opacity='0'; cardEl.style.transition='opacity .25s'; }
-    setTimeout(()=>{
-      const c = $('#q-'+id); if(c) c.remove();
-      const quiz = $('#quiz');
-      if(quiz && !quiz.querySelector('.q-card')){
-        quiz.innerHTML = '<div class="card" style="text-align:center;color:var(--dim);margin-top:16px">🎉 新题都刷完啦！错题去「错题本」重刷，或切「全部题目」回顾。</div>';
-      }
-    }, 260);
-  }
   if(tab==='mistakes' && ok) setTimeout(()=>{ if(tab==='mistakes') VIEWS.mistakes(); }, 1200);
   hud();
 }
