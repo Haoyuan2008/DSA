@@ -479,9 +479,10 @@ VIEWS.practice = function(){
     if(idx >= queue.length){ renderDone(); return; }
     const q = queue[idx];
     const label = '第 '+(idx+1)+' / '+queue.length+' 题';
-    $('#quiz').innerHTML = renderQuestion(q, label);
+    $('#quiz').innerHTML = renderQuestion(q, label, true);
     $('#quiz').querySelectorAll('.opt').forEach(o => o.onclick = () => pick(o, o.dataset.id, +o.dataset.idx));
     $('#quiz').querySelectorAll('[data-confirm]').forEach(b => b.onclick = () => confirmMulti(b.dataset.confirm));
+    $('#quiz').querySelectorAll('[data-giveup]').forEach(b => b.onclick = () => giveUp(b.dataset.giveup));
     // 「全部题目」模式重刷已答过的题：解析已随 renderQuestion 渲染，补一个「下一题」按钮，避免卡住
     const card = $('#quiz').querySelector('.q-card');
     if(card && card.querySelector('.feedback')) appendNextBtn(card);
@@ -505,7 +506,7 @@ VIEWS.practice = function(){
   renderOne();
 };
 
-function renderQuestion(q, no){
+function renderQuestion(q, no, showGiveUp){
   const noLabel = (typeof no === 'number') ? ('#'+no) : no;
   const meta = lessonById[q.lesson];
   const col = meta ? meta.color : '#c98a3d';
@@ -531,12 +532,15 @@ function renderQuestion(q, no){
     fb = '<div class="feedback '+(ok?'ok':'bad')+'"><div class="fb-head">'+(ok?'✓ 正确':'✗ 错误')+'</div>'+md(q.exp)+(q.ref?'<div class="ref">↩ '+esc(q.ref)+'</div>':'')+'</div>';
   }
   const confirm = (multi && !answered) ? '<div class="confirm-wrap" style="margin-top:12px"><button class="btn small" data-confirm="'+q.id+'">确认答案</button></div>' : '';
+  const giveup = (showGiveUp && !answered)
+    ? '<div class="giveup-wrap" style="margin-top:12px;text-align:center"><button class="btn ghost small" data-giveup="'+q.id+'">这题不会</button></div>'
+    : '';
 
   return '<div class="q-card" id="q-'+q.id+'">'
     +'<div class="q-top"><span class="q-no">'+noLabel+'</span><span class="q-lesson" style="background:'+col+'">'+q.lesson+'</span><span class="q-tag">'+esc(q.topic||'')+'</span>'+(multi?'<span class="q-tag" style="background:#eef3e4;color:#6b9b57">多选</span>':'')+(q.src==='gen'?'<span class="q-tag" style="background:#eef3e4;color:#6b9b57">补充题</span>':(q.src==='l09'||q.src==='l05'||q.src==='l11'?'<span class="q-tag" style="background:#eef3e4;color:#6b9b57">真题</span>':''))+'</div>'
     +(q.code?'<pre><code>'+highlight(q.code)+'</code></pre>':'')
     +'<div class="q-prompt">'+md(q.prompt)+'</div>'
-    +opts + confirm + fb
+    +opts + confirm + giveup + fb
     +'</div>';
 }
 
@@ -547,6 +551,36 @@ function appendNextBtn(card){
   card.insertAdjacentHTML('beforeend', '<div style="margin-top:14px;text-align:center"><button class="btn" data-next>看完了，下一题 →</button></div>');
   const nextBtn = card.querySelector('[data-next]');
   if(nextBtn) nextBtn.onclick = practiceNext;
+}
+
+/* 逐题模式：用户点「这题不会」——按答错记账，高亮正确答案，显示解析，等待用户点下一题 */
+function giveUp(id){
+  const q = byId[id] || custom.find(c=>c.id===id);
+  if(!q) return;
+  const card = $('#q-'+id);
+  if(!card || card.querySelector('.feedback')) return; // 已判分，忽略重复点击
+  const multi = Array.isArray(q.answer);
+  // 按答错记账（w++、a.last=false、连击清零、不加 XP、进错题本）
+  record(q, false, !!(S.att[id] && (S.att[id].r>0 || S.att[id].w>0)));
+  S.att[id].chosen = null;
+  save();
+  // 禁用所有选项、清除选择态、高亮正确答案
+  card.querySelectorAll('.opt').forEach((o,i)=>{
+    o.classList.add('disabled');
+    o.classList.remove('sel');
+    const correct = multi ? q.answer.includes(i) : q.answer===i;
+    if(correct) o.classList.add('correct');
+  });
+  // 移除多选确认按钮与「这题不会」按钮本身（防重复点）
+  const cw = card.querySelector('.confirm-wrap'); if(cw) cw.remove();
+  const gw = card.querySelector('.giveup-wrap'); if(gw) gw.remove();
+  // 反馈区：语义为「不会」而非答错，照常显示解析
+  const fbHtml = '<div class="feedback bad"><div class="fb-head">💡 已标记：这题不会</div>'
+    +md(q.exp)+(q.ref?'<div class="ref">↩ '+esc(q.ref)+'</div>':'')+'</div>';
+  card.insertAdjacentHTML('beforeend', fbHtml);
+  appendNextBtn(card);
+  toast('这题已加入错题本，后面重点复习');
+  hud();
 }
 
 function pick(el, id, idx){
