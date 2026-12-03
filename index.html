@@ -443,12 +443,13 @@ VIEWS.home = function(){
 VIEWS.practice = function(){
   const pool = allQuestions();
   let filter = ctx.lesson || 'all';
-  // 默认"只刷未掌握"（排除已答对的题）；用户可切换"全部"
+  // 默认"只刷新题"：做过的题（无论对错）都从练习列表移除；错题去错题本单独刷
   let mode = ctx.mode || 'new';
   const lesList = ['all'].concat(LESSONS.map(l=>l.id));
   const byLesson = filter==='all' ? pool : pool.filter(q=>q.lesson===filter);
-  const mastered = id => { const a = S.att[id]; return a && a.r > 0 && a.last === true; };
-  const qs = mode==='new' ? byLesson.filter(q => !mastered(q.id)) : byLesson;
+  // "已做过" = 有答题记录（r>0 或 w>0），做过即从练习列表移除
+  const done = id => { const a = S.att[id]; return Boolean(a && (a.r > 0 || a.w > 0)); };
+  const qs = mode==='new' ? byLesson.filter(q => !done(q.id)) : byLesson;
 
   const chips = lesList.map(id => {
     const label = id==='all' ? '全部' : (id + ' · ' + (lessonById[id] ? lessonById[id].en : ''));
@@ -456,11 +457,11 @@ VIEWS.practice = function(){
   }).join('');
 
   const modeChips =
-    '<button class="chip '+(mode==='new'?'on':'')+'" data-mode="new">只刷未掌握</button>'
+    '<button class="chip '+(mode==='new'?'on':'')+'" data-mode="new">只刷新题</button>'
     +'<button class="chip '+(mode==='all'?'on':'')+'" data-mode="all">全部题目</button>';
 
   $('#app').innerHTML =
-    '<div class="page-head"><h1>练习</h1><p>共 '+qs.length+' 题 · 点击选项立即判分 · 答对 +XP，答错自动进错题本。默认<b>只刷未掌握</b>（做对的题不再出现）。</p></div>'
+    '<div class="page-head"><h1>练习</h1><p>共 '+qs.length+' 题 · 点击选项立即判分 · 答对 +XP，答错自动进错题本。默认<b>只刷新题</b>：做过的题（无论对错）不再出现，错题去「错题本」单独刷。</p></div>'
     +'<div class="toolbar" id="lesFilter">'+chips+'</div>'
     +'<div class="toolbar" id="modeFilter">'+modeChips+'</div>'
     +'<div id="quiz"></div>'
@@ -535,6 +536,18 @@ function pick(el, id, idx){
   const res = record(q, ok, !!(S.att[id] && (S.att[id].r>0 || S.att[id].w>0)));
   S.att[id].chosen = idx;
   save();
+  // 做过后（无论对错）在"只刷新题"模式下即时移除；答错时该题已进错题本
+  if(tab==='practice' && ctx.mode !== 'all'){
+    const cardEl = $('#q-'+id);
+    if(cardEl){ cardEl.style.opacity='0'; cardEl.style.transition='opacity .25s'; }
+    setTimeout(()=>{
+      const c = $('#q-'+id); if(c) c.remove();
+      const quiz = $('#quiz');
+      if(quiz && !quiz.querySelector('.q-card')){
+        quiz.innerHTML = '<div class="card" style="text-align:center;color:var(--dim);margin-top:16px">🎉 新题都刷完啦！错题去「错题本」重刷，或切「全部题目」回顾。</div>';
+      }
+    }, 260);
+  }
   card.querySelectorAll('.opt').forEach((o,i)=>{
     o.classList.add('disabled');
     const correct = q.answer===i;
@@ -571,6 +584,18 @@ function confirmMulti(id){
   fbHtml += '</div>'+md(q.exp)+(q.ref?'<div class="ref">↩ '+esc(q.ref)+'</div>':'')+'</div>';
   card.insertAdjacentHTML('beforeend', fbHtml);
   if(res.filedMistake) toast('已加入错题本');
+  // 做过后（无论对错）在"只刷新题"模式下即时移除
+  if(tab==='practice' && ctx.mode !== 'all'){
+    const cardEl = $('#q-'+id);
+    if(cardEl){ cardEl.style.opacity='0'; cardEl.style.transition='opacity .25s'; }
+    setTimeout(()=>{
+      const c = $('#q-'+id); if(c) c.remove();
+      const quiz = $('#quiz');
+      if(quiz && !quiz.querySelector('.q-card')){
+        quiz.innerHTML = '<div class="card" style="text-align:center;color:var(--dim);margin-top:16px">🎉 新题都刷完啦！错题去「错题本」重刷，或切「全部题目」回顾。</div>';
+      }
+    }, 260);
+  }
   if(tab==='mistakes' && ok) setTimeout(()=>{ if(tab==='mistakes') VIEWS.mistakes(); }, 1200);
   hud();
 }
