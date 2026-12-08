@@ -245,7 +245,7 @@ main#app{margin-left:var(--rail);padding:34px 40px 60px;max-width:960px}
   <a href="javascript:void(0)" class="brand" id="brandBtn" style="color:inherit;text-decoration:none">
     <span class="logo">DS</span>
     <b>DSA 复习道场</b>
-    <small>DSA1 · L01–L13</small>
+    <small>DSA1 · L01–L14</small>
   </a>
   <nav id="nav"></nav>
   <div class="hud" id="hud"></div>
@@ -433,7 +433,7 @@ VIEWS.home = function(){
       +'</a>';
   }).join('');
   $('#app').innerHTML =
-    '<div class="page-head"><h1>DSA 复习道场</h1><p>刷题 · 错题本 · 模拟考 · 快速复习 —— 覆盖 L01–L13，共 '+total+' 题，已完成 '+done+' 题。</p></div>'
+    '<div class="page-head"><h1>DSA 复习道场</h1><p>刷题 · 错题本 · 模拟考 · 快速复习 —— 覆盖 L01–L14，共 '+total+' 题，已完成 '+done+' 题。</p></div>'
     +'<div class="toolbar"><button class="btn" data-go="practice">开始练习</button><button class="btn amber" data-go="exam">来一场模拟考</button><button class="btn ghost" data-go="review">快速复习</button></div>'
     +'<div class="grid">'+cards+'</div>';
   $('#app').querySelectorAll('.les-card').forEach(c => c.onclick = () => go('practice',{lesson:c.dataset.les}));
@@ -654,7 +654,7 @@ VIEWS.exam = function(){
     if(idx >= N) return finish();
     const q = paper[idx];
     $('#app').innerHTML =
-      '<div class="page-head"><h1>模拟考 · '+(scope==='mcq1'?'MCQ1 范围 (L01–L08)':'全部 L01–L13')+'</h1><p>第 '+(idx+1)+' / '+N+' 题 · 已用时 <span id="timer">0:00</span></p></div>'
+      '<div class="page-head"><h1>模拟考 · '+(scope==='mcq1'?'MCQ1 范围 (L01–L08)':'全部 L01–L14')+'</h1><p>第 '+(idx+1)+' / '+N+' 题 · 已用时 <span id="timer">0:00</span></p></div>'
       + renderQuestion(q, idx+1)
       +'<div style="text-align:right;margin-top:6px"><button class="btn ghost" id="skipBtn">跳过</button></div>';
     $('#app').querySelectorAll('.opt').forEach(o => o.onclick = () => { if(!o.classList.contains('disabled')){ pickExam(o, o.dataset.id, +o.dataset.idx); } });

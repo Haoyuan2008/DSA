@@ -178,5 +178,23 @@ window.LESSON_CONTENT = {
       "`print(node)` prints an object, not the value — print `node.value`.",
       "`return False` inside the traversal loop gives up after the first node."
     ]
+  },
+  "L14": {
+    "points": [
+      "A function that **changes** the chain **returns the new head**; the caller stores it: `head = insert_at_head(head, 9)`.",
+      "Hold on to the rest **before** you move anything. At the head: `new.next = head` first, then `return new`. In the middle: stand on the node before, `new.next = current.next` first, then `current.next = new`.",
+      "**Delete** has three cases: head → return `current.next`; middle and last → `previous.next = current.next`. The **head is the special case** (no node before it).",
+      "**Reverse**: `temp = current.next` (remember), `current.next = previous` (turn), then move `previous` and `current` up. Return `previous` — the new head. `O(n)` time, `O(1)` space.",
+      "**Slow & fast pointers**: `slow` moves 1 node, `fast` moves 2. Loop `while fast and fast.next` (test `fast` first). When `fast` ends, `slow` is the middle; even length gives the **second** middle.",
+      "**Cycle**: `slow is fast` (same node, not same value) detects it. `fast` closes one node per turn, so it cannot jump over `slow`."
+    ],
+    "mistakes": [
+      "Calling `insert_at_head(head, 9)` without storing the return → the new node is lost.",
+      "Moving `head` before `new.next = head` → the whole old chain is lost.",
+      "Forgetting the **head case** in delete — no arrow can skip it.",
+      "In `reverse`, forgetting `temp` loses the rest; returning `head` gives the old first node (now last).",
+      "`while fast.next and fast` → `AttributeError` when `fast` is `None`.",
+      "Using `slow.value == fast.value` for a cycle — two different nodes may hold the same value."
+    ]
   }
 };

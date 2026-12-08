@@ -38,6 +38,7 @@ LESSONS = [
     {"id": "L11", "title": "Queues",                        "en": "Queues",            "color": "#c9935a"},
     {"id": "L12", "title": "Dictionaries & Sets",           "en": "Dicts & sets",      "color": "#b06b52"},
     {"id": "L13", "title": "Linked Lists",                  "en": "Linked lists",      "color": "#c9765a"},
+    {"id": "L14", "title": "Changing the List",             "en": "Change links",      "color": "#b06b52"},
 ]
 
 lesson_order = {l["id"]: i for i, l in enumerate(LESSONS)}

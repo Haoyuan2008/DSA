@@ -82,6 +82,12 @@ window.LESSONS = [
     "title": "Linked Lists",
     "en": "Linked lists",
     "color": "#c9765a"
+  },
+  {
+    "id": "L14",
+    "title": "Changing the List",
+    "en": "Change links",
+    "color": "#b06b52"
   }
 ];
 
@@ -2073,6 +2079,176 @@ window.QUESTION_BANK = [
     "answer": 3,
     "exp": " At the front of a chain, you make one new node and change two arrows: the new node\npoints at the old first node, and `head` points at the new node. Nothing moves. A list\nshifts every item. A is the opposite: `O(1)` on a list, and `O(n)` on a chain. B is `O(n)`\non this chain, because it walks to the last node, and `O(1)` on a list. C is `O(n)` on\nboth.",
     "ref": "section 7 of `L13-notes.md`, and \"What each operation costs\".",
+    "code": ""
+  },
+  {
+    "id": "g-l14-01",
+    "lesson": "L14",
+    "src": "gen",
+    "topic": "Return the head",
+    "prompt": "A function that changes a chain returns its head. Why?",
+    "options": [
+      "The function's own `head` name cannot move the caller's `head`, so the new first node must be returned.",
+      "Python lists do the same thing.",
+      "The values in the nodes have changed.",
+      "It is faster that way."
+    ],
+    "answer": 0,
+    "exp": "Inside the function, `head = ...` moves only the function's own name. If the first node changes, the caller must store the returned node: `head = insert_at_head(head, 9)`. The values do not change, and it is not about speed.",
+    "ref": "L14 notes, section 1.",
+    "code": ""
+  },
+  {
+    "id": "g-l14-02",
+    "lesson": "L14",
+    "src": "gen",
+    "topic": "Insert at head order",
+    "prompt": "In `insert_at_head(head, 9)`, why does `new.next = head` come before returning `new`?",
+    "options": [
+      "It holds on to the old chain before anything moves, so no node is lost.",
+      "It sorts the chain.",
+      "It makes the new node the last node.",
+      "The order does not matter."
+    ],
+    "answer": 0,
+    "exp": "Step 1 points the new node at the old first node, so the whole chain is still reachable. If you moved `head` first, nothing would point at the old chain and it would be lost. Nothing is sorted here.",
+    "ref": "L14 notes, section 1, 'Two steps, in this order'.",
+    "code": ""
+  },
+  {
+    "id": "g-l14-03",
+    "lesson": "L14",
+    "src": "gen",
+    "topic": "Insert in middle",
+    "prompt": "In the chain 3 → 7 → 1, you insert 5 after the node holding 7. Which two lines do it, in order?",
+    "options": [
+      "`new.next = current.next`, then `current.next = new` (with `current` on 7).",
+      "`current.next = new`, then `new.next = current.next` (with `current` on 7).",
+      "`new.next = head`, then `return new`.",
+      "`previous.next = current.next` (with `previous` on 3)."
+    ],
+    "answer": 0,
+    "exp": "Stand on the node the arrow comes out of — that is 7. First the new node holds on to 1 (`new.next = current.next`), then 7 points at 5. Reversing the two loses the rest of the chain.",
+    "ref": "L14 notes, section 2, 'Stand on the node before'.",
+    "code": ""
+  },
+  {
+    "id": "g-l14-04",
+    "lesson": "L14",
+    "src": "gen",
+    "topic": "Insert cost",
+    "prompt": "Inserting a new node at position `i` of a chain (keeping only `head`) costs:",
+    "options": [
+      "`O(n)` time, `O(1)` space",
+      "`O(1)` time, `O(1)` space",
+      "`O(n)` time, `O(n)` space",
+      "`O(log n)` time"
+    ],
+    "answer": 0,
+    "exp": "Walking to position `i - 1` follows `i` arrows: `O(n)`. Linking the node in changes two arrows: `O(1)`. Only a few variables are used, so `O(1)` space.",
+    "ref": "L14 notes, section 2, 'At a position'.",
+    "code": ""
+  },
+  {
+    "id": "g-l14-05",
+    "lesson": "L14",
+    "src": "gen",
+    "topic": "Delete head case",
+    "prompt": "In `delete_value(head, value)`, the target is the **head**. What does the function do?",
+    "options": [
+      "Return `current.next` — the second node becomes the head.",
+      "Set `previous.next = current.next`.",
+      "Return `head` unchanged.",
+      "Delete the node directly with `del current`."
+    ],
+    "answer": 0,
+    "exp": "The head has no node before it, so no arrow can skip it. When `previous is None`, the function returns `current.next` and the caller stores it. The middle and last cases use `previous.next = current.next`.",
+    "ref": "L14 notes, section 3, 'The head has no node before it'.",
+    "code": ""
+  },
+  {
+    "id": "g-l14-06",
+    "lesson": "L14",
+    "src": "gen",
+    "topic": "Delete middle",
+    "prompt": "Deleting a node from the middle of a chain — what actually removes it?",
+    "options": [
+      "The node before it points past it: `previous.next = current.next`.",
+      "Calling `del` on the node.",
+      "Moving all later values one place left.",
+      "Setting `current.next = None`."
+    ],
+    "answer": 0,
+    "exp": "You never touch the node itself. Once the previous node points past it, nothing points at it, and Python throws it away. No values move, and there is no `del` call.",
+    "ref": "L14 notes, section 3.",
+    "code": ""
+  },
+  {
+    "id": "g-l14-07",
+    "lesson": "L14",
+    "src": "gen",
+    "topic": "Reverse first line",
+    "prompt": "In `reverse`, why is `temp = current.next` the **first** line of the loop?",
+    "options": [
+      "It saves the rest of the chain before `current.next` is turned around.",
+      "It makes the new head.",
+      "It counts the nodes.",
+      "It checks for a cycle."
+    ],
+    "answer": 0,
+    "exp": "The next line `current.next = previous` destroys the only forward link to the rest of the chain. `temp` keeps that part reachable. Forget it and the rest of the chain is lost.",
+    "ref": "L14 notes, section 4, 'Why `temp` comes first'.",
+    "code": ""
+  },
+  {
+    "id": "g-l14-08",
+    "lesson": "L14",
+    "src": "gen",
+    "topic": "Reverse return",
+    "prompt": "After `reverse(head)` finishes on 1 → 2 → 3 → 4, what does it return?",
+    "options": [
+      "`previous`, the node holding 4 — the new head.",
+      "`head`, the node holding 1 — still the head.",
+      "`temp`, which is `None`.",
+      "A new list `[4, 3, 2, 1]`."
+    ],
+    "answer": 0,
+    "exp": "After the loop, `current` is `None` and `previous` is on the last old node, 4, which is now the head. Returning `head` would give the old first node, which now points at `None`.",
+    "ref": "L14 notes, section 4, 'The code'.",
+    "code": ""
+  },
+  {
+    "id": "g-l14-09",
+    "lesson": "L14",
+    "src": "gen",
+    "topic": "Middle of a chain",
+    "prompt": "`middle_value` uses `slow` (1 step) and `fast` (2 steps). On the chain 1 → 2 → 3 → 4, which value does it return?",
+    "options": [
+      "`3`",
+      "`2`",
+      "`1`",
+      "`None`"
+    ],
+    "answer": 0,
+    "exp": "After turn 1: slow=2, fast=3. After turn 2: slow=3, fast=`None` (jumped past 4), so the loop stops with slow on 3. An even-length chain has two middles (2 and 3); this function gives the **second** one.",
+    "ref": "L14 notes, section 5, 'The middle of a chain'.",
+    "code": ""
+  },
+  {
+    "id": "g-l14-10",
+    "lesson": "L14",
+    "src": "gen",
+    "topic": "Cycle detection",
+    "prompt": "In `has_cycle`, why test `while fast and fast.next` (in that order)?",
+    "options": [
+      "`fast.next.next` needs both `fast` and the node after it; testing `fast` first avoids an `AttributeError`.",
+      "To make `fast` move twice as far.",
+      "Because a cycle always starts at the head.",
+      "To count the nodes in the cycle."
+    ],
+    "answer": 0,
+    "exp": "`fast` jumps two arrows, so `fast.next.next` needs `fast` and `fast.next` to exist. Python reads `and` left to right: when `fast` is `None` it stops before reading `fast.next`. Writing `fast.next and fast` crashes.",
+    "ref": "L14 notes, section 5, 'A chain with a cycle'.",
     "code": ""
   }
 ];
