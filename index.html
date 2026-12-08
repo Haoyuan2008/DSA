@@ -646,9 +646,63 @@ function confirmMulti(id){
 
 /* ---- 模拟考 ---- */
 VIEWS.exam = function(){
-  const scope = ctx.scope || 'mcq1';
-  const pool = (scope==='mcq1' ? BANK.filter(q=>['L01','L02','L03','L04','L05','L06','L07','L08'].includes(q.lesson)) : BANK).filter(q => !Array.isArray(q.answer));
-  const N = Math.min(10, pool.length);
+  const allLessons = LESSONS.map(l=>l.id);
+  /* 阶段一：设置考试范围与题数 */
+  if(!ctx.start){
+    let picked = (ctx.lessons && ctx.lessons.length) ? ctx.lessons.slice() : allLessons.slice();
+    let count = ctx.count || 10;
+    function renderSetup(){
+      const poolSize = BANK.filter(q=>picked.includes(q.lesson) && !Array.isArray(q.answer)).length;
+      const avail = Math.min(count, poolSize) || 0;
+      const chips = allLessons.map(id=>{
+        const on = picked.includes(id);
+        const col = lessonById[id] ? lessonById[id].color : '#c98a3d';
+        return '<button class="chip '+(on?'on':'')+'" data-les="'+id+'" style="'+(on?'background:'+col+';border-color:'+col:'')+'">'+id+'</button>';
+      }).join('');
+      const counts = [10,20,30].map(n=>'<button class="chip '+(count===n?'on':'')+'" data-cnt="'+n+'">'+n+' 题</button>').join('');
+      $('#app').innerHTML =
+        '<div class="page-head"><h1>模拟考</h1><p>选择考试范围和题数，随机抽题、计时作答。</p></div>'
+        +'<div class="card">'
+        +'<div style="font-weight:700;margin-bottom:10px">考试范围 <span style="font-weight:400;color:var(--dim);font-size:13px">（已选 '+picked.length+' 章 · 可抽 '+poolSize+' 题）</span></div>'
+        +'<div class="toolbar" id="exLessons">'+chips+'</div>'
+        +'<div class="toolbar">'
+        +'<button class="chip" data-preset="mcq1">MCQ1 范围 (L01–L08)</button>'
+        +'<button class="chip" data-preset="all">全选</button>'
+        +'<button class="chip" data-preset="none">清空</button>'
+        +'</div>'
+        +'<div style="font-weight:700;margin:14px 0 10px">题数</div>'
+        +'<div class="toolbar" id="exCount">'+counts+'</div>'
+        +'<div style="margin-top:18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">'
+        +'<button class="btn" id="startExam">开始考试（'+avail+' 题）</button>'
+        +'<button class="btn ghost" onclick="go(\'home\')">返回</button>'
+        +'</div></div>';
+      $('#exLessons').querySelectorAll('.chip').forEach(c => c.onclick = () => {
+        const id = c.dataset.les;
+        picked = picked.includes(id) ? picked.filter(x=>x!==id) : picked.concat(id);
+        renderSetup();
+      });
+      $('#app').querySelectorAll('[data-preset]').forEach(b => b.onclick = () => {
+        if(b.dataset.preset==='mcq1') picked = ['L01','L02','L03','L04','L05','L06','L07','L08'];
+        else if(b.dataset.preset==='all') picked = allLessons.slice();
+        else picked = [];
+        renderSetup();
+      });
+      $('#exCount').querySelectorAll('.chip').forEach(c => c.onclick = () => { count = +c.dataset.cnt; renderSetup(); });
+      $('#startExam').onclick = () => {
+        if(!picked.length){ toast('请先选择至少一个章节'); return; }
+        go('exam', {start:true, lessons:picked, count});
+      };
+    }
+    renderSetup();
+    return;
+  }
+
+  /* 阶段二：考试进行 */
+  const scopeLabel = (ctx.lessons.length===allLessons.length) ? '全部 L01–L14'
+    : (ctx.lessons.length===8 && ['L01','L02','L03','L04','L05','L06','L07','L08'].every(id=>ctx.lessons.includes(id))) ? 'MCQ1 范围 (L01–L08)'
+    : ctx.lessons.join(' / ');
+  const pool = BANK.filter(q=>ctx.lessons.includes(q.lesson) && !Array.isArray(q.answer));
+  const N = Math.min(ctx.count || 10, pool.length);
   const paper = shuffle(pool).slice(0, N);
   let idx = 0, correct = 0, start = Date.now();
 
@@ -656,7 +710,7 @@ VIEWS.exam = function(){
     if(idx >= N) return finish();
     const q = paper[idx];
     $('#app').innerHTML =
-      '<div class="page-head"><h1>模拟考 · '+(scope==='mcq1'?'MCQ1 范围 (L01–L08)':'全部 L01–L14')+'</h1><p>第 '+(idx+1)+' / '+N+' 题 · 已用时 <span id="timer">0:00</span></p></div>'
+      '<div class="page-head"><h1>模拟考 · '+esc(scopeLabel)+'</h1><p>第 '+(idx+1)+' / '+N+' 题 · 已用时 <span id="timer">0:00</span></p></div>'
       + renderQuestion(q, idx+1)
       +'<div style="text-align:right;margin-top:6px"><button class="btn ghost" id="skipBtn">跳过</button></div>';
     $('#app').querySelectorAll('.opt').forEach(o => o.onclick = () => { if(!o.classList.contains('disabled')){ pickExam(o, o.dataset.id, +o.dataset.idx); } });
@@ -690,7 +744,7 @@ VIEWS.exam = function(){
       +'<div class="card" style="text-align:center">'
       +'<div style="font-family:var(--disp);font-size:52px;font-weight:800;color:'+(acc>=80?'var(--ok)':acc>=60?'var(--amber-d)':'var(--bad)')+'">'+correct+' / '+N+'</div>'
       +'<div style="color:var(--dim);margin:6px 0">正确率 '+acc+'% · 用时 '+mm+':'+String(ss).padStart(2,'0')+' · +'+xpGain+' XP</div>'
-      +'<div style="margin-top:16px"><button class="btn" onclick="go(\'exam\')">再来一场</button> <button class="btn ghost" onclick="go(\'stats\')">看看板</button> <button class="btn amber" onclick="go(\'mistakes\')">看错题</button></div>'
+      +'<div style="margin-top:16px"><button class="btn" onclick="go(\'exam\',{start:true,lessons:'+JSON.stringify(ctx.lessons)+',count:'+ctx.count+'})">再来一场</button> <button class="btn ghost" onclick="go(\'stats\')">看看板</button> <button class="btn amber" onclick="go(\'mistakes\')">看错题</button></div>'
       +'</div>';
     hud();
   }
