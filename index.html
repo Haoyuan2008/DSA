@@ -606,6 +606,7 @@ function pick(el, id, idx){
     if(correct) o.classList.add('correct');
     else if(i===idx) o.classList.add('wrong');
   });
+  const gw = card.querySelector('.giveup-wrap'); if(gw) gw.remove(); // 判分后「这题不会」不再有意义
   let fbHtml = '<div class="feedback '+(ok?'ok':'bad')+'"><div class="fb-head">'+(ok?'✓ 正确':'✗ 错误');
   if(ok && res.xp) fbHtml += ' <span style="font-size:12px;color:var(--amber-d)">+'+res.xp+' XP</span>';
   fbHtml += '</div>'+md(q.exp)+(q.ref?'<div class="ref">↩ '+esc(q.ref)+'</div>':'')+'</div>';
@@ -632,6 +633,7 @@ function confirmMulti(id){
     else if(chosen.includes(i)) o.classList.add('wrong');
   });
   const cw = card.querySelector('.confirm-wrap'); if(cw) cw.remove();
+  const gw = card.querySelector('.giveup-wrap'); if(gw) gw.remove(); // 判分后「这题不会」不再有意义
   let fbHtml = '<div class="feedback '+(ok?'ok':'bad')+'"><div class="fb-head">'+(ok?'✓ 正确':'✗ 错误');
   if(ok && res.xp) fbHtml += ' <span style="font-size:12px;color:var(--amber-d)">+'+res.xp+' XP</span>';
   fbHtml += '</div>'+md(q.exp)+(q.ref?'<div class="ref">↩ '+esc(q.ref)+'</div>':'')+'</div>';
