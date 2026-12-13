@@ -39,6 +39,8 @@ LESSONS = [
     {"id": "L12", "title": "Dictionaries & Sets",           "en": "Dicts & sets",      "color": "#b06b52"},
     {"id": "L13", "title": "Linked Lists",                  "en": "Linked lists",      "color": "#c9765a"},
     {"id": "L14", "title": "Changing the List",             "en": "Change links",      "color": "#b06b52"},
+    {"id": "L15", "title": "Recursion — the Call Stack",    "en": "Recursion I",       "color": "#c97b5a"},
+    {"id": "L16", "title": "Recursion on Structures",       "en": "Recursion II",      "color": "#c98a3d"},
 ]
 
 lesson_order = {l["id"]: i for i, l in enumerate(LESSONS)}

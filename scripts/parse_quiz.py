@@ -22,12 +22,15 @@ import os
 BASE = r"C:\courses\algo1\dsa1"
 
 SOURCES = [
-    ("L05", "l05", os.path.join(BASE, "L05", "L05-quiz.md")),
-    ("L09", "l09", os.path.join(BASE, "L09", "L09-quiz.md")),
+    ("L05", "l05", os.path.join(BASE, "quizzes", "L05-quiz.md")),
+    ("L09", "l09", os.path.join(BASE, "quizzes", "L09-quiz.md")),
     ("L10", "l10", os.path.join(BASE, "quizzes", "L10-quiz.md")),
     ("L11", "l11", os.path.join(BASE, "quizzes", "L11-quiz.md")),
     ("L12", "l12", os.path.join(BASE, "quizzes", "L12-quiz.md")),
     ("L13", "l13", os.path.join(BASE, "quizzes", "L13-quiz.md")),
+    ("L14", "l14", os.path.join(BASE, "quizzes", "L14-quiz.md")),
+    ("L15", "l15", os.path.join(BASE, "quizzes", "L15-quiz.md")),
+    ("L16", "l16", os.path.join(BASE, "quizzes", "L16-quiz.md")),
     ("MCQ1-A", "mcq1a", os.path.join(BASE, "quizzes", "MCQ1-A-quiz.md")),
     ("MCQ1-B", "mcq1b", os.path.join(BASE, "quizzes", "MCQ1-B-quiz.md")),
 ]
@@ -36,7 +39,7 @@ SOURCES = [
 def infer_lesson(ref, src):
     """Infer L01..L13 from the 'Read again' pointer."""
     # The quiz title's own lesson is the strongest signal for direct-lesson quizzes.
-    direct = {"l10": "L10", "l11": "L11", "l12": "L12", "l13": "L13"}
+    direct = {"l10": "L10", "l11": "L11", "l12": "L12", "l13": "L13", "l14": "L14", "l15": "L15", "l16": "L16"}
     if src in direct:
         return direct[src]
     # mcq1a / mcq1b point at "L09 notes, section N" (section 3..10 -> L01..L08)

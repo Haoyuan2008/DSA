@@ -196,5 +196,37 @@ window.LESSON_CONTENT = {
       "`while fast.next and fast` → `AttributeError` when `fast` is `None`.",
       "Using `slow.value == fast.value` for a cycle — two different nodes may hold the same value."
     ]
+  },
+  "L15": {
+    "points": [
+      "**Recursion** = a function that calls itself. Every recursive function has a **base case** (answers directly, no recursive call) and a **recursive case** (calls itself on a **smaller** problem): `return n * factorial(n - 1)`.",
+      "Every call gets its own **frame** (its own variables + the place to come back to). Frames pile on the **call stack**; only the top one runs.",
+      "Going up, each call waits. Coming down, each frame gets a value and uses it. **The last call made returns first** — LIFO.",
+      "A list is its first item plus the rest: `numbers[0]` + `sum_list(numbers[1:])`. The empty list is the base case.",
+      "Recursion goes wrong two ways: **no base case**, or the recursive call **does not get smaller**. Both end in `RecursionError` at a depth of about **1000** frames.",
+      "Every frame costs memory: depth `n` means `n` frames at the same time → `O(n)` extra space, even with no list. A loop uses one frame: `O(1)`."
+    ],
+    "mistakes": [
+      "No base case → `RecursionError`.",
+      "`factorial(n - 1)` alone on a line throws its value away — use it in the `return`.",
+      "`sum_list(numbers)` passes the same list again — pass `numbers[1:]`.",
+      "A correct recursion can still be too deep: `factorial(1500)` needs 1500 frames."
+    ]
+  },
+  "L16": {
+    "points": [
+      "**A chain is a node plus a smaller chain.** Base case: `if head is None`. Recursive case: work on `head`, call on `head.next` — `return 1 + length(head.next)`.",
+      "**Recurse first, then act → the order comes out backwards.** `print_backwards`: call `print_backwards(head.next)` before `print(head.value)`. The call stack gives the nodes back last-to-first.",
+      "**Binary search, recursively**: `low` and `high` become parameters. Put `return` in front of each recursive call, or the answer is lost (the first call gives `None`).",
+      "Binary search depth: each call halves the range → about **20 frames** for 1,000,000 numbers. `O(log n)` memory; the loop version uses `O(1)`.",
+      "**`fib` is `O(2ⁿ)` because it forgets** — `fib(2)` computed 3 times in `fib(5)`. **`fib_memo`** keeps answers in one shared dictionary: `O(n)`.",
+      "**When a loop is just as clear, use the loop.** Python stops at about 1,000 frames; a 5,000-node chain kills the recursive `length` but the loop counts them all."
+    ],
+    "mistakes": [
+      "No `if head is None` base case before `head.value`/`head.next` → `AttributeError` (not `RecursionError`).",
+      "Calling on `head` instead of `head.next` — the problem never gets smaller.",
+      "Missing `return` in front of a recursive call in `binary_search_rec` → the found position is thrown away.",
+      "`fib_memo(n - 1, {})` — a new dict each call remembers nothing. Pass the **same** memo on."
+    ]
   }
 };
