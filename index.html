@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DSA 复习道场 · 刷题与错题本</title>
-<script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="data/bank.js"></script>
 <script src="data/lessons.js"></script>
 <style>
@@ -256,14 +256,19 @@ main#app{margin-left:var(--rail);padding:34px 40px 60px;max-width:960px}
 (function(){
 'use strict';
 /* ================= 云服务 ================= */
-const PUBLIC_CONFIG = {
-  endpoint: 'https://dsa-review-dojo.app.workbuddy.host',
-  oauthRelayBaseUrl: 'https://www.workbuddy.cn/v2/as/genie-baas/oauth',
-  publishableKey: 'wbpk_RjrKJYol5Z4X5FI2WPQ4Zw_Vz1CKdQX5MDGMJO64CS5BVXa8GqoX1jE',
-};
-const cloud = (typeof WorkBuddyCloud !== 'undefined')
-  ? WorkBuddyCloud.createWorkBuddyCloud(PUBLIC_CONFIG)
+const SUPABASE_URL = 'https://njdszhqnhgwfuwci.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_Kzu-vfkD8C0nQw2hwCqQcA_3aLcCNk4';
+const sb = (typeof supabase !== 'undefined' && supabase.createClient)
+  ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
   : null;
+function myNick(){
+  let n = localStorage.getItem('dsa-review-nick');
+  if(!n){
+    n = '同学' + Math.floor(1000 + Math.random()*9000);
+    localStorage.setItem('dsa-review-nick', n);
+  }
+  return n;
+}
 
 /* ================= 数据 ================= */
 const LESSONS = window.LESSONS || [];
@@ -795,50 +800,40 @@ VIEWS.stats = function(){
   $('#importFile').onchange = importData;
 };
 
-/* ---- 排行榜（云端） ---- */
-async function loginWith(provider){
-  if(!cloud){ toast('云服务未加载'); return; }
-  const back = new URL(location.href);
-  back.pathname = '/';
-  for (const k of ['code','state','provider']) back.searchParams.delete(k);
-  const { data, error } = await cloud.auth.signInWithOAuth({ provider, redirectTo: back.toString() });
-  if(error){ toast('登录失败：' + error.message); }
-  else { location.assign(data.url); }
+/* ---- 排行榜（Supabase 云端） ---- */
+/* 确保匿名登录会话存在；有则返回 session，无则匿名登录一次 */
+async function sbSession(){
+  if(!sb) return null;
+  const { data } = await sb.auth.getSession();
+  if(data && data.session) return data.session;
+  const { data: anon, error } = await sb.auth.signInAnonymously();
+  if(error){ console.warn('匿名登录失败', error); return null; }
+  return anon && anon.session ? anon.session : null;
 }
 
 async function syncScore(){
-  if(!cloud) return;
-  const { data: session } = await cloud.auth.getSession();
-  if(!session) return;
+  if(!sb) return;
+  const session = await sbSession();
+  if(!session){ console.warn('未登录，成绩未同步'); return; }
   let tried=0, right=0;
   Object.values(S.att).forEach(a => { tried += a.r + a.w; right += a.r; });
-  const { error } = await cloud.database.from('leaderboard').upsert({
-    owner_name: (session.user && session.user.name) ? session.user.name : '同学',
+  const { error } = await sb.from('leaderboard').upsert({
+    nickname: myNick(),
     accuracy: pct(right, tried),
     done_count: Object.keys(S.att).length,
     xp: S.xp,
     level: level(),
-  }, { onConflict: 'owner_id' });
+  }, { onConflict: 'user_id' });
   if(error){ console.warn('syncScore failed', error); }
 }
 
-async function restoreAuth(){
-  if(!cloud) return;
-  const url = new URL(location.href);
-  if(!url.searchParams.has('code') && !url.searchParams.has('error')) return;
-  const provider = url.searchParams.get('provider');
-  if(provider !== 'workbuddy' && provider !== 'wechat') return;
-  const handler = provider === 'workbuddy' ? cloud.auth.handleWorkBuddyCallback : cloud.auth.handleWechatWebCallback;
-  if(typeof handler !== 'function'){ toast('登录方式暂不可用'); return; }
-  const { data: session, error } = await handler.call(cloud.auth);
-  if(error){ toast('登录失败：' + error.message); }
-  else if(session){
-    for (const k of ['code','state','provider']) url.searchParams.delete(k);
-    history.replaceState(null,'',url.pathname+url.search+url.hash);
-    await syncScore();
-    toast('登录成功，成绩已同步');
-    go('ranking');
-  }
+async function renameNick(newName){
+  newName = (newName||'').trim().slice(0, 20);
+  if(!newName){ toast('昵称不能为空'); return; }
+  localStorage.setItem('dsa-review-nick', newName);
+  await syncScore();
+  toast('昵称已更新：' + newName);
+  go('ranking');
 }
 
 VIEWS.ranking = function(){
@@ -851,44 +846,35 @@ VIEWS.ranking = function(){
 async function renderRanking(){
   const body = $('#rankBody');
   if(!body) return;
-  if(location.host !== 'dsa-review-dojo.app.workbuddy.host'){
-    body.innerHTML = '<div class="card" style="text-align:center;color:var(--dim)">'
-      +'<div style="font-weight:700;margin-bottom:8px;color:var(--ink)">排行榜暂不可用</div>'
-      +'<div style="font-size:13px;line-height:1.7">排行榜需要登录云端账号，当前 GitHub Pages 链接不支持云端登录。<br>如需使用排行榜，请访问 WorkBuddy 链接（同一网站，功能完整）。</div>'
-      +'</div>';
-    return;
-  }
-  if(!cloud){ body.innerHTML = '<div class="card" style="text-align:center;color:var(--dim)">云服务未加载，请刷新页面重试。</div>'; return; }
-  const { data: session } = await cloud.auth.getSession();
+  if(!sb){ body.innerHTML = '<div class="card" style="text-align:center;color:var(--dim)">云服务未加载，请刷新页面重试。</div>'; return; }
+  const session = await sbSession();
   if(!session){
-    body.innerHTML =
-      '<div class="card" style="text-align:center">'
-      +'<div style="font-size:16px;font-weight:700;margin-bottom:6px">登录后查看排行榜</div>'
-      +'<div style="color:var(--dim);font-size:13px;margin-bottom:16px">登录后刷题成绩自动上榜，还可多设备同步进度</div>'
-      +'<button class="btn" id="loginWB" style="margin-bottom:8px">使用 WorkBuddy 登录</button>'
-      +'<button class="btn ghost" id="loginWX">微信扫码登录</button>'
-      +'</div>';
-    $('#loginWB').onclick = ()=> loginWith('workbuddy');
-    $('#loginWX').onclick = ()=> loginWith('wechat');
+    body.innerHTML = '<div class="card" style="text-align:center;color:var(--bad)">匿名登录失败：'+esc('请检查网络后刷新重试')+'</div>';
     return;
   }
   await syncScore();
-  const { data, error } = await cloud.database.from('leaderboard').select('*').order('xp',{ascending:false}).limit(50);
+  const { data, error } = await sb.from('leaderboard').select('*').order('xp',{ascending:false}).limit(50);
   if(error){
     body.innerHTML = '<div class="card" style="text-align:center;color:var(--bad)">排行榜加载失败：'+esc(error.message||'')+'</div>';
     return;
   }
-  const myId = session.user && (session.user.id || session.user.uid);
+  const myId = session.user && session.user.id;
   const rows = (data||[]).map((r,i)=>{
-    const me = myId && r.owner_id === myId;
+    const me = myId && r.user_id === myId;
     return '<div class="rank-item '+(me?'me':'')+'"><span class="pos">'+(i+1)+'</span>'
-      +'<div><div class="name">'+esc(r.owner_name||'同学')+'</div><div class="sub">正确率 '+r.accuracy+'% · 已做 '+r.done_count+' 题 · Lv.'+r.level+'</div></div>'
+      +'<div><div class="name">'+esc(r.nickname||'同学')+'</div><div class="sub">正确率 '+r.accuracy+'% · 已做 '+r.done_count+' 题 · Lv.'+r.level+'</div></div>'
       +'<span class="xp">'+r.xp+' XP</span></div>';
   }).join('');
-  const myName = (session.user && session.user.name) || '同学';
-  body.innerHTML = '<div style="margin-bottom:12px;font-size:13px;color:var(--dim)">已登录：'+esc(myName)+' · <a href="javascript:void(0)" id="logoutBtn">退出登录</a></div>'
+  body.innerHTML =
+    '<div class="card" style="margin-bottom:12px">'
+    +'<div style="font-size:13px;color:var(--dim);margin-bottom:8px">你的昵称（会显示在榜单上）</div>'
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap">'
+    +'<input id="nickInput" type="text" maxlength="20" value="'+esc(myNick())+'" style="flex:1;min-width:140px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;font-family:inherit;background:var(--cream)">'
+    +'<button class="btn small" id="nickSave">保存</button>'
+    +'</div></div>'
     +(rows ? '<div class="rank-list">'+rows+'</div>' : '<div class="card" style="text-align:center;color:var(--dim)">还没有人上榜，去刷几道题抢占第一名！</div>');
-  $('#logoutBtn').onclick = async ()=>{ await cloud.auth.signOut(); go('ranking'); };
+  const saveBtn = $('#nickSave');
+  if(saveBtn) saveBtn.onclick = () => renameNick($('#nickInput').value);
 }
 
 /* ---- 快速复习 ---- */
@@ -1010,7 +996,6 @@ function importData(e){
 /* ================= 启动 ================= */
 window.go = go;
 nav(); hud(); VIEWS.home();
-restoreAuth();
 })();
 </script>
 </body>
