@@ -245,7 +245,7 @@ main#app{margin-left:var(--rail);padding:34px 40px 60px;max-width:960px}
   <a href="javascript:void(0)" class="brand" id="brandBtn" style="color:inherit;text-decoration:none">
     <span class="logo">DS</span>
     <b>DSA 复习道场</b>
-    <small>DSA1 · L01–L16</small>
+    <small>DSA1 · L01–L17</small>
   </a>
   <nav id="nav"></nav>
   <div class="hud" id="hud"></div>
@@ -438,7 +438,7 @@ VIEWS.home = function(){
       +'</a>';
   }).join('');
   $('#app').innerHTML =
-    '<div class="page-head"><h1>DSA 复习道场</h1><p>刷题 · 错题本 · 模拟考 · 快速复习 —— 覆盖 L01–L16，共 '+total+' 题，已完成 '+done+' 题。</p></div>'
+    '<div class="page-head"><h1>DSA 复习道场</h1><p>刷题 · 错题本 · 模拟考 · 快速复习 —— 覆盖 L01–L17，共 '+total+' 题，已完成 '+done+' 题。</p></div>'
     +'<div class="toolbar"><button class="btn" data-go="practice">开始练习</button><button class="btn amber" data-go="exam">来一场模拟考</button><button class="btn ghost" data-go="review">快速复习</button></div>'
     +'<div class="grid">'+cards+'</div>';
   $('#app').querySelectorAll('.les-card').forEach(c => c.onclick = () => go('practice',{lesson:c.dataset.les}));
@@ -703,7 +703,7 @@ VIEWS.exam = function(){
   }
 
   /* 阶段二：考试进行 */
-  const scopeLabel = (ctx.lessons.length===allLessons.length) ? '全部 L01–L16'
+  const scopeLabel = (ctx.lessons.length===allLessons.length) ? '全部 L01–L17'
     : (ctx.lessons.length===8 && ['L01','L02','L03','L04','L05','L06','L07','L08'].every(id=>ctx.lessons.includes(id))) ? 'MCQ1 范围 (L01–L08)'
     : ctx.lessons.join(' / ');
   const pool = BANK.filter(q=>ctx.lessons.includes(q.lesson) && !Array.isArray(q.answer));

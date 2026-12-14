@@ -228,5 +228,24 @@ window.LESSON_CONTENT = {
       "Missing `return` in front of a recursive call in `binary_search_rec` → the found position is thrown away.",
       "`fib_memo(n - 1, {})` — a new dict each call remembers nothing. Pass the **same** memo on."
     ]
+  },
+  "L17": {
+    "points": [
+      "**考前三句话：** ① 每个结构都是一张图——栈、队列、链、调用栈，先画再写。② 函数返回的东西必须存起来，否则就丢了。③ 每个结构快在一处、慢在另一处——Nothing is free.",
+      "**栈**：顶=列表尾，`append`/`pop()` 都是 `O(1)`；`pop(0)`/`insert(0,x)` 是 `O(n)`。括号匹配三种失败：closer 遇空栈、partner 不配、结束时还有剩。",
+      "**队列**：`deque` 两端 `O(1)`，入队 `append`、出队 `popleft()`——用 `pop()` 就变回栈了（无报错！）。队首的人用 `queue[0]` 看不移除。",
+      "**字典/集合**：hash `% size` 定槽，平均 `O(1)`；collision 保留两对、比较真 key。四模式：count / seen / look up / group。`{}` 是字典不是集合。",
+      "**链表**：无 index（读位置 `i` 是 `i` 支箭 `O(n)`），头插/删头 `O(1)`；`head.next.next.value` 从左到右数点；遍历用 `current`，动 `head` 丢整条链。",
+      "**改链**：先抓住再动（`new.next = current.next` 先于 `current.next = new`）；改链函数**返回新 head**，调用处必须 `head = ...` 接住（`reverse` 返回 `previous`）；快慢指针 `while fast and fast.next`（先测 fast）。",
+      "**递归**：base case 直接答 + 递归调用更小问题；每个调用一个 frame，最后调用的最先返回；深度 n → `O(n)` 空间，Python 约 1000 帧上限；递归二分漏 `return` → 第一层返回 `None`；`fib` 重复计算是 `O(2ⁿ)`，memo 共享字典降到 `O(n)`。"
+    ],
+    "mistakes": [
+      "队列用 `pop()` 出队——静默变栈，无报错。",
+      "链表遍历写 `head = head.next`——链丢了；必须 `current = current.next`。",
+      "`reverse(head)` 不接返回值——箭头全转了但 head 还在旧头（现在指向 None），像只剩一个元素。",
+      "递归二分的递归调用前漏 `return`——找到的答案被丢弃，顶层返回 `None`。",
+      "`while fast.next and fast` 顺序反了——`fast` 为 None 时直接 `AttributeError`。",
+      "忘记 base case 或问题没变小 → `RecursionError`（约 1000 帧）。"
+    ]
   }
 };

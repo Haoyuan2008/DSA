@@ -31,6 +31,7 @@ SOURCES = [
     ("L14", "l14", os.path.join(BASE, "quizzes", "L14-quiz.md")),
     ("L15", "l15", os.path.join(BASE, "quizzes", "L15-quiz.md")),
     ("L16", "l16", os.path.join(BASE, "quizzes", "L16-quiz.md")),
+    ("L17", "l17", os.path.join(BASE, "quizzes", "L17-quiz.md")),
     ("MCQ1-A", "mcq1a", os.path.join(BASE, "quizzes", "MCQ1-A-quiz.md")),
     ("MCQ1-B", "mcq1b", os.path.join(BASE, "quizzes", "MCQ1-B-quiz.md")),
 ]
@@ -39,7 +40,7 @@ SOURCES = [
 def infer_lesson(ref, src):
     """Infer L01..L13 from the 'Read again' pointer."""
     # The quiz title's own lesson is the strongest signal for direct-lesson quizzes.
-    direct = {"l10": "L10", "l11": "L11", "l12": "L12", "l13": "L13", "l14": "L14", "l15": "L15", "l16": "L16"}
+    direct = {"l10": "L10", "l11": "L11", "l12": "L12", "l13": "L13", "l14": "L14", "l15": "L15", "l16": "L16", "l17": "L17"}
     if src in direct:
         return direct[src]
     # mcq1a / mcq1b point at "L09 notes, section N" (section 3..10 -> L01..L08)

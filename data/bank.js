@@ -100,6 +100,12 @@ window.LESSONS = [
     "title": "Recursion on Structures",
     "en": "Recursion II",
     "color": "#c98a3d"
+  },
+  {
+    "id": "L17",
+    "title": "MCQ2 Revision",
+    "en": "MCQ2 复习",
+    "color": "#a4714b"
   }
 ];
 
@@ -2601,6 +2607,567 @@ window.QUESTION_BANK = [
     "answer": 1,
     "exp": " `length` needs one frame for each node, plus one for `None`: 5,001 frames.\nPython stops at about 1,000 frames, so `length` stops with `RecursionError`.\n`length_loop` makes no recursive call. It uses one frame for a chain of any length, and\nit counts all 5,000.\n\n| Function | Frames | Result |\n| --- | --- | --- |\n| `length` | 5,001 | `RecursionError` |\n| `length_loop` | 1 | `5000` |\n\n- A forgets the limit of about 1,000 frames.\n- C mixes up the two. A loop never gives `RecursionError`.\n- D forgets that the loop makes no recursive call.",
     "ref": "\"What each operation costs\", near the end of `L16-notes.md`.",
+    "code": ""
+  },
+  {
+    "id": "l17-01",
+    "lesson": "L17",
+    "src": "l17",
+    "topic": "MCQ2 Revision",
+    "prompt": "What does this code print?\n\n```python\ndef add_bonus(marks):\n    marks.append(10)\n\nscores = [7, 8]\nadd_bonus(scores)\nprint(scores)\n```",
+    "options": [
+      "`[7, 8]`",
+      "`[7, 8, 10]`",
+      "`None`",
+      "`[10, 7, 8]`"
+    ],
+    "answer": 1,
+    "exp": " `marks` is a second name for the list `scores`. `append` changes that one list,\nso `scores` gets the 10.\n\n- A thinks the function works on a copy. It works on your list.\n- C: the function gives back `None`, but nothing stores it. `scores` is still the list.\n- D puts 10 at the front. `append` adds at the end.",
+    "ref": "section 5 of `L09-notes.md`, \"What you must know\".",
+    "code": ""
+  },
+  {
+    "id": "l17-02",
+    "lesson": "L17",
+    "src": "l17",
+    "topic": "MCQ2 Revision",
+    "prompt": "`word` holds `\"DOG\"`. Which line makes `word` hold `\"dog\"`?",
+    "options": [
+      "`word.lower()`",
+      "`print(word.lower())`",
+      "`word[0:3] = \"dog\"`",
+      "`word = word.lower()`"
+    ],
+    "answer": 3,
+    "exp": " A string cannot change. `lower` gives back a new string, and `word =` stores it.\n\n- A makes `\"dog\"`, but nothing stores it, so it is lost.\n- B prints `dog`, but `word` is still `\"DOG\"`.\n- C stops with a `TypeError`: you cannot change part of a string.",
+    "ref": "section 6 of `L09-notes.md`, \"What you must know\".",
+    "code": ""
+  },
+  {
+    "id": "l17-03",
+    "lesson": "L17",
+    "src": "l17",
+    "topic": "MCQ2 Revision",
+    "prompt": "A stack is a Python list. Why is its top the **end** of the list?",
+    "options": [
+      "At the end, nothing moves: `append` and `pop()` are `O(1)`.",
+      "Python stops with an error on `pop(0)`.",
+      "At the end, the list stays sorted.",
+      "At the front, `insert(0, x)` is `O(1)`, but it is harder to read."
+    ],
+    "answer": 0,
+    "exp": " At the front, every other item moves one place: `insert(0, x)` and `pop(0)` are\n`O(n)`. At the end, nothing moves.\n\n- B: `pop(0)` works. It is only slow.\n- C: a stack keeps the order you pushed, not a sorted order.\n- D: `insert(0, x)` is `O(n)`, not `O(1)`.",
+    "ref": "section 5 of `L09-notes.md`, \"What each operation costs\".",
+    "code": ""
+  },
+  {
+    "id": "l17-04",
+    "lesson": "L17",
+    "src": "l17",
+    "topic": "MCQ2 Revision",
+    "prompt": "A bracket check reads `[{]}` from left to right. It pushes each opener. At each closer,\nit pops the top, and the two must be partners. What happens?",
+    "options": [
+      "It returns `True`: there are two openers and two closers.",
+      "It stops at `}`, the last character: the stack is empty.",
+      "It stops at `]`: the top is `{`, which is not the partner of `]`.",
+      "It stops at the end: `[` is still on the stack."
+    ],
+    "answer": 2,
+    "exp": " The check stops at the third character.\n\n| Character | What happens | Stack after |\n| --- | --- | --- |\n| `[` | an opener: push it | `[` |\n| `{` | an opener: push it | `[ {` |\n| `]` | a closer: pop the top, `{`. Not its partner | stop: `False` |\n\n- A counts the brackets. The order matters too.\n- B and D are the other two ways to fail: a closer meets an empty stack, or openers are\n  left at the end. Neither happens here: the check stops at `]`.",
+    "ref": "section 3 of `L17-notes.md`, \"Matching brackets: three ways to fail\".",
+    "code": ""
+  },
+  {
+    "id": "l17-05",
+    "lesson": "L17",
+    "src": "l17",
+    "topic": "MCQ2 Revision",
+    "prompt": "This question is about the call stack. It is not about what the code prints.\n\n```python\ndef wash():\n    print(\"wash\")        # <-- Python is running this line\n\ndef cook():\n    print(\"cook\")\n    wash()\n\ndef dinner():\n    cook()\n    print(\"eat\")\n\ndinner()\n```\n\nPython is running the marked line. Which frames are on the call stack? Do not count the\ncell's own code.",
+    "options": [
+      "Only `wash`",
+      "Bottom `wash`, middle `cook`, top `dinner`",
+      "Bottom `cook`, top `wash`: `dinner` has finished",
+      "Bottom `dinner`, middle `cook`, top `wash`"
+    ],
+    "answer": 3,
+    "exp": " `dinner` was called first, so it is at the bottom. It waits for `cook`, and `cook`\nwaits for `wash`, which runs now, at the top.\n\n```\n  top ->   | wash()     running now\n           | cook()     waiting for wash()\n           | dinner()   waiting for cook()\n```\n\n- A forgets the calls that wait.\n- B puts them upside down. The first call is at the bottom.\n- C: `dinner` has not finished. It still has to print `eat`.\n\nThe print order is a different thing: `cook`, `wash`, `eat`.",
+    "ref": "section 3 of `L17-notes.md`, \"The call stack and the traceback\".",
+    "code": ""
+  },
+  {
+    "id": "l17-06",
+    "lesson": "L17",
+    "src": "l17",
+    "topic": "MCQ2 Revision",
+    "prompt": "This code stops with an error. Here is the code, then the traceback.\n\n```python\ndef take(items):\n    return items.pop()\n\ndef take_two(items):\n    first = take(items)\n    second = take(items)\n    return first + second\n\nprint(take_two([5]))\n```\n\n```\nIndexError                                Traceback (most recent call last)\nCell In[1], line 9\n      6     second = take(items)\n      7     return first + second\n----> 9 print(take_two([5]))\n\nCell In[1], line 6, in take_two(items)\n      4 def take_two(items):\n      5     first = take(items)\n----> 6     second = take(items)\n      7     return first + second\n\nCell In[1], line 2, in take(items)\n      1 def take(items):\n----> 2     return items.pop()\n\nIndexError: pop from empty list\n```\n\nWhich line of `take_two` made the call that failed?",
+    "options": [
+      "Line 5",
+      "Line 6",
+      "Line 2",
+      "Line 9"
+    ],
+    "answer": 1,
+    "exp": " Read from the bottom of the screen. The error is in `take`, line 2. The `---->`\njust above it is in `take_two`: line 6 made that call.\n\n- A: the first call worked. It took the 5, and the list became empty.\n- C is inside `take`, not inside `take_two`.\n- D is where the program started: the `print` called `take_two`.",
+    "ref": "section 3 of `L17-notes.md`, \"The call stack and the traceback\".",
+    "code": ""
+  },
+  {
+    "id": "l17-07",
+    "lesson": "L17",
+    "src": "l17",
+    "topic": "MCQ2 Revision",
+    "prompt": "`stack` is a stack. Its top is the end of the list. What does this code print?\n\n```python\nstack = []\nfor number in [4, 9, 2]:\n    stack.append(number)\ntop = stack.pop()\nstack.append(top * 3)\nprint(stack)\n```",
+    "options": [
+      "`[4, 9, 2, 6]`",
+      "`[9, 2, 12]`",
+      "`[4, 9, 6]`",
+      "`[4, 9, 27]`"
+    ],
+    "answer": 2,
+    "exp": " After the loop, the stack is `[4, 9, 2]`. `pop()` removes the top, 2. Then\n`2 * 3 = 6` goes on the top: `[4, 9, 6]`.\n\n- A forgets that `pop()` removes the 2.\n- B pops the bottom, 4, and pushes `4 * 3 = 12`.\n- D uses the new top, 9, in place of the popped value.",
+    "ref": "section 3 of `L17-notes.md`, \"What you must know\".",
+    "code": ""
+  },
+  {
+    "id": "l17-08",
+    "lesson": "L17",
+    "src": "l17",
+    "topic": "MCQ2 Revision",
+    "prompt": "`queue` is a queue on a `deque`: front on the left, back on the right. Which code reads\nthe person who is served next, and leaves them in the queue?",
+    "options": [
+      "`queue[-1]`",
+      "`queue[0]`",
+      "`queue.popleft()`",
+      "`queue.pop()`"
+    ],
+    "answer": 1,
+    "exp": " The next person served is at the front. `queue[0]` reads the front, and changes\nnothing.\n\n- A reads the back: the person who joined last.\n- C gives the front person too, but it also removes them.\n- D removes the person at the back.",
+    "ref": "section 4 of `L17-notes.md`, \"A new example: the ticket office\".",
+    "code": ""
+  },
+  {
+    "id": "l17-09",
+    "lesson": "L17",
+    "src": "l17",
+    "topic": "MCQ2 Revision",
+    "prompt": "A programmer wants a queue: the first to join is served first. `deque` is already\nimported. What does this code print?\n\n```python\nline = deque()\nfor name in [\"Kai\", \"Lu\", \"Max\"]:\n    line.append(name)\nwhile len(line) > 0:\n    print(line.pop())\n```",
+    "options": [
+      "Kai, then Lu, then Max",
+      "Only Max",
+      "Max, then Lu, then Kai",
+      "Nothing: it stops with `IndexError`"
+    ],
+    "answer": 2,
+    "exp": " `pop()` takes from the **back**, so the last to join is served first. The queue\nbecame a stack, and no error tells you. A queue needs `popleft()`.\n\n- A is what `popleft()` would print.\n- B stops after one turn. The loop runs while the line is not empty.\n- D: the loop stops when the line is empty, so `pop()` never runs on an empty line.",
+    "ref": "section 4 of `L17-notes.md`, \"Mistakes to avoid\".",
+    "code": ""
+  },
+  {
+    "id": "l17-10",
+    "lesson": "L17",
+    "src": "l17",
+    "topic": "MCQ2 Revision",
+    "prompt": "`deque` is already imported. What does this code print?\n\n```python\nline = deque([\"Ann\", \"Ben\", \"Cai\"])\nline.appendleft(\"Dev\")\nline.pop()\nfirst = line.popleft()\nprint(first, len(line))\n```",
+    "options": [
+      "`Dev 2`",
+      "`Ann 2`",
+      "`Dev 3`",
+      "`Ben 2`"
+    ],
+    "answer": 0,
+    "exp": " Follow the line, front on the left:\n\n| After | The line |\n| --- | --- |\n| `appendleft(\"Dev\")` | Dev, Ann, Ben, Cai |\n| `pop()` | Dev, Ann, Ben |\n| `popleft()` | Ann, Ben: it gives back Dev |\n\n- B puts Dev at the back: `appendleft` adds at the **front**.\n- C forgets that `popleft()` removes Dev from the line.\n- D reads `popleft()` as `pop()`, which takes from the back.",
+    "ref": "section 4 of `L17-notes.md`, \"A new example: the ticket office\".",
+    "code": ""
+  },
+  {
+    "id": "l17-11",
+    "lesson": "L17",
+    "src": "l17",
+    "topic": "MCQ2 Revision",
+    "prompt": "`pop(0)` on a list is `O(n)`. `popleft()` on a `deque` is `O(1)`. Why?",
+    "options": [
+      "A `deque` keeps its items sorted.",
+      "A `deque` keeps a copy of its first item.",
+      "A list moves every other item one place. A `deque` is made of small linked",
+      "`pop(0)` checks every item to find the first one."
+    ],
+    "answer": 2,
+    "exp": " On a list, the items sit side by side. After `pop(0)`, each other item moves one\nplace left: `O(n)`. A `deque` is small blocks, linked one to the next. Taking the front\nmoves nothing: `O(1)`.\n\n- A: a `deque` keeps the order the items came in, not a sorted order.\n- B: a copy would not help. The other items would still have to move.\n- D: a list finds position 0 at once. The cost comes from the items that move.",
+    "ref": "section 4 of `L17-notes.md`, \"What you must know\".",
+    "code": ""
+  },
+  {
+    "id": "l17-12",
+    "lesson": "L17",
+    "src": "l17",
+    "topic": "MCQ2 Revision",
+    "prompt": "A hash table has 8 slots. A key goes in the slot `hash % 8`. The key `\"tea\"` has the hash\n14, and the key `\"pen\"` has the hash 30. What happens?",
+    "options": [
+      "`\"pen\"` replaces `\"tea\"` in slot 6.",
+      "`\"tea\"` goes in slot 14, and `\"pen\"` in slot 30.",
+      "Python stops with a `KeyError`.",
+      "Both go in slot 6. The table keeps both pairs, and compares the keys."
+    ],
+    "answer": 3,
+    "exp": " `14 = 1 × 8 + 6` and `30 = 3 × 8 + 6`: both land in slot 6. This is a\n**collision**. The table keeps both pairs. To find one, it compares the key it looks for\nwith each key stored in slot 6.\n\n- A: a collision loses nothing. Only the **same** key replaces a value.\n- B forgets the `% 8`. There is no slot 14 or 30.\n- C: `KeyError` comes from reading a key that is not there.",
+    "ref": "section 5 of `L17-notes.md`, \"What you must know\".",
+    "code": ""
+  },
+  {
+    "id": "l17-13",
+    "lesson": "L17",
+    "src": "l17",
+    "topic": "MCQ2 Revision",
+    "prompt": "What does this code print? `split()` cuts a string at the spaces, and gives back a list\nof words.\n\n```python\ncounts = {}\nfor word in \"to be or not to be\".split():\n    counts[word] = counts.get(word, 0) + 1\nprint(len(counts), counts[\"be\"])\n```",
+    "options": [
+      "`6 2`",
+      "`4 1`",
+      "`4 2`",
+      "Nothing: it stops with `KeyError`."
+    ],
+    "answer": 2,
+    "exp": " The words are `to`, `be`, `or`, `not`, `to`, `be`. There are 4 different words,\nso 4 keys. `be` comes twice.\n\n- A counts the words, not the keys.\n- B forgets that `be` comes back.\n- D: `.get(word, 0)` gives 0 for a new word, so no key is ever missing.",
+    "ref": "section 5 of `L17-notes.md`, \"A new example: counting votes\".",
+    "code": ""
+  },
+  {
+    "id": "l17-14",
+    "lesson": "L17",
+    "src": "l17",
+    "topic": "MCQ2 Revision",
+    "prompt": "What does this code print?\n\n```python\nnumbers = [5, 2, 7, 4]\ntarget = 9\nseen = set()\nfor value in numbers:\n    needed = target - value\n    if needed in seen:\n        print(needed, value)\n        break\n    seen.add(value)\n```",
+    "options": [
+      "`2 7`",
+      "`5 4`",
+      "`7 2`",
+      "`2 7`, then `5 4`"
+    ],
+    "answer": 0,
+    "exp": " Ask first, then remember:\n\n| `value` | `needed` | In `seen`? | `seen` afterwards |\n| --- | --- | --- | --- |\n| 5 | 4 | no | {5} |\n| 2 | 7 | no | {5, 2} |\n| 7 | 2 | **yes**: print `2 7`, and stop | |\n\n- B is a pair too, but the loop meets 7 before 4.\n- C prints `value` first. The code prints `needed` first.\n- D forgets the `break`.",
+    "ref": "section 5 of `L17-notes.md`, \"Two-sum: ask first, then remember\".",
+    "code": ""
+  },
+  {
+    "id": "l17-15",
+    "lesson": "L17",
+    "src": "l17",
+    "topic": "MCQ2 Revision",
+    "prompt": "What happens when this code runs?\n\n```python\nseen = {}\nseen.add(\"Li\")\nprint(len(seen))\n```",
+    "options": [
+      "It prints `1`.",
+      "It stops with `AttributeError`.",
+      "It prints `0`.",
+      "It stops with `TypeError: unhashable type`."
+    ],
+    "answer": 1,
+    "exp": " `{}` is an empty **dictionary**, not an empty set. A dictionary has no `add`:\n`AttributeError: 'dict' object has no attribute 'add'`. Write `seen = set()`.\n\n- A is what `seen = set()` would print.\n- C: the code never reaches the `print`.\n- D: `\"Li\"` is a string, and a string can be a key.",
+    "ref": "section 5 of `L17-notes.md`, \"Mistakes to avoid\".",
+    "code": ""
+  },
+  {
+    "id": "l17-16",
+    "lesson": "L17",
+    "src": "l17",
+    "topic": "MCQ2 Revision",
+    "prompt": "You want to put words together by their first letter: `\"ant\"` and `\"axe\"` together, and\n`\"bee\"` alone. What do you keep?",
+    "options": [
+      "A set of all the words",
+      "A dictionary: each word → how many times it appears",
+      "A list of the first letters",
+      "A dictionary: each first letter → a list of words"
+    ],
+    "answer": 3,
+    "exp": " This is the **group** pattern: a computed key, the first letter, gives a list of\nthe words that belong together.\n\n```python\n{\"a\": [\"ant\", \"axe\"], \"b\": [\"bee\"]}\n```\n\n- A is the **seen** pattern. It keeps each word once, but not in groups.\n- B is the **count** pattern.\n- C loses the words.",
+    "ref": "section 5 of `L17-notes.md`, \"The four patterns\".",
+    "code": ""
+  },
+  {
+    "id": "l17-17",
+    "lesson": "L17",
+    "src": "l17",
+    "topic": "MCQ2 Revision",
+    "prompt": "What does this code print?\n\n```python\n# head\n# [2] --> [7] --> [1] --> [4] --> None\n\nprint(head.next.next.next.value)\n```",
+    "options": [
+      "`7`",
+      "`1`",
+      "`4`",
+      "Nothing: it stops with `AttributeError`."
+    ],
+    "answer": 2,
+    "exp": " Read the dots from left to right. `head.next` is `[7]`, `head.next.next` is `[1]`,\nand `head.next.next.next` is `[4]`.\n\n- A follows one arrow only.\n- B follows two arrows: one too few.\n- D follows four arrows, to `None`. Three arrows reach `[4]`.",
+    "ref": "section 6 of `L17-notes.md`, \"What you must know\".",
+    "code": ""
+  },
+  {
+    "id": "l17-18",
+    "lesson": "L17",
+    "src": "l17",
+    "topic": "MCQ2 Revision",
+    "prompt": "What does `contains(head, 5)` return?\n\n```python\n# head\n# [2] --> [5] --> [9] --> None\n\ndef contains(head, value):\n    current = head\n    while current is not None:\n        if current.value == value:\n            return True\n        else:\n            return False\n        current = current.next\n```",
+    "options": [
+      "`False`",
+      "`True`",
+      "`None`",
+      "Nothing: the loop never ends."
+    ],
+    "answer": 0,
+    "exp": " On the first node, 2 is not 5, so the `else` returns `False` at once. The function\nnever reaches `[5]`. `return False` belongs **after** the loop, once every node has said\nno.\n\n- B is what the right function returns.\n- C: every path through the loop returns `True` or `False`.\n- D: the function returns on the first turn, so the loop cannot go on.",
+    "ref": "section 6 of `L17-notes.md`, \"A function on a chain\".",
+    "code": ""
+  },
+  {
+    "id": "l17-19",
+    "lesson": "L17",
+    "src": "l17",
+    "topic": "MCQ2 Revision",
+    "prompt": "A chain and a Python list hold the same `n` values. You know the chain only by its\n`head`. Which job has a time complexity of `O(n)` on the chain, but `O(1)` on the list?",
+    "options": [
+      "Read the value at position `i`.",
+      "Remove the first value.",
+      "Read the first value.",
+      "Print every value."
+    ],
+    "answer": 0,
+    "exp": " A chain has no index: position `i` is `i` arrows from the head. A list\ncalculates where position `i` is: `O(1)`.\n\n- B is the other way round. Removing the head is `O(1)` on a chain, with\n  `head = head.next`. On a list, `pop(0)` is `O(n)`.\n- C is `O(1)` on both: `head.value`, or `items[0]`.\n- D is `O(n)` on both: there are `n` values to print.",
+    "ref": "section 6 of `L17-notes.md`, \"What each operation costs\".",
+    "code": ""
+  },
+  {
+    "id": "l17-20",
+    "lesson": "L17",
+    "src": "l17",
+    "topic": "MCQ2 Revision",
+    "prompt": "After the loop, where is `head`?\n\n```python\n# head\n# [7] --> [4] --> None\n\nwhile head is not None:\n    print(head.value)\n    head = head.next\n```",
+    "options": [
+      "On `[7]`",
+      "On `[4]`",
+      "It stops with `AttributeError` before the end.",
+      "`head` is `None`: nothing holds the chain any more."
+    ],
+    "answer": 3,
+    "exp": " The loop moves `head` itself, one node each turn, until it is `None`. Nothing else\npoints at `[7]`, so the chain is lost. Walk with `current = head`.\n\n- A thinks `head` stays on `[7]`. The loop moves `head` itself.\n- B stops one node too early: the loop goes on while `head` is a node.\n- C: the loop stops when `head` is `None`, before it reads `.value`.",
+    "ref": "section 6 of `L17-notes.md`, \"Mistakes to avoid\".",
+    "code": ""
+  },
+  {
+    "id": "l17-21",
+    "lesson": "L17",
+    "src": "l17",
+    "topic": "MCQ2 Revision",
+    "prompt": "`current` is on `[2]`. `new` is a new node holding 5.\n\n```python\n# head\n# [8] --> [2] --> [7] --> None\n#         current\n\nnew = Node(5)\n```\n\nWhich two lines, in this order, make the chain `[8] --> [2] --> [5] --> [7] --> None`?",
+    "options": [
+      "`current.next = new`, then `new.next = current.next`",
+      "`new.next = current.next`, then `current.next = new`",
+      "`new.next = current`, then `current.next = new`",
+      "`current.next = new`, then `new.next = None`"
+    ],
+    "answer": 1,
+    "exp": " First, `[5]` holds on to `[7]`. Then `[2]` points at `[5]`.\n\n- A: after the first line, `current.next` is already `[5]`. So `[5]` points at itself,\n  and nothing holds `[7]` any more.\n- C points `[5]` back at `[2]`: the chain goes round and round.\n- D cuts the chain after `[5]`: `[7]` is lost.",
+    "ref": "section 7 of `L17-notes.md`, \"Insert at the head, and in the middle\".",
+    "code": ""
+  },
+  {
+    "id": "l17-22",
+    "lesson": "L17",
+    "src": "l17",
+    "topic": "MCQ2 Revision",
+    "prompt": "```python\n# head\n# [9] --> [5] --> [6] --> [2] --> None\n```\n\nYou want to delete `[6]` with one line: `current.next = current.next.next`. Which node\nmust `current` be on?",
+    "options": [
+      "`[9]`",
+      "`[6]`",
+      "`[2]`",
+      "`[5]`"
+    ],
+    "answer": 3,
+    "exp": " To change an arrow, stand on the node before. On `[5]`, `current.next` is `[6]`,\nand `current.next.next` is `[2]`. So `[5]` now points past `[6]`:\n\n```\nhead\n[9] --> [5] --> [2] --> None\n```\n\n- A stands two nodes before `[6]`. From `[9]`, the line deletes `[5]`.\n- B stands on the target. It deletes `[2]`, the node after `[6]`.\n- C: `current.next` is `None`, so `current.next.next` stops with `AttributeError`.",
+    "ref": "section 7 of `L17-notes.md`, \"Delete\".",
+    "code": ""
+  },
+  {
+    "id": "l17-23",
+    "lesson": "L17",
+    "src": "l17",
+    "topic": "MCQ2 Revision",
+    "prompt": "`to_list(head)` gives the values of the chain as a list. What does this code print?\n\n```python\n# head\n# [4] --> [1] --> [8] --> None\n\ndef reverse(head):\n    previous = None\n    current = head\n    while current:\n        temp = current.next\n        current.next = previous\n        previous = current\n        current = temp\n    return previous\n\nreverse(head)\nprint(to_list(head))\n```",
+    "options": [
+      "`[8, 1, 4]`",
+      "`[4, 1, 8]`",
+      "`[4]`",
+      "`[]`"
+    ],
+    "answer": 2,
+    "exp": " `reverse` turns every arrow, and returns the new head, `[8]`. But nothing stores\nit. `head` is still on `[4]`, which now points at `None`:\n\n```\n                head\n[8] --> [1] --> [4] --> None\n```\n\nWrite `head = reverse(head)`.\n\n- A is what `head = reverse(head)` would print.\n- B thinks the chain did not change. Every arrow turned.\n- D: `head` is still on a node, `[4]`.",
+    "ref": "section 7 of `L17-notes.md`, \"Reverse, traced\".",
+    "code": ""
+  },
+  {
+    "id": "l17-24",
+    "lesson": "L17",
+    "src": "l17",
+    "topic": "MCQ2 Revision",
+    "prompt": "The loop condition tests `fast.next` before `fast`. What happens?\n\n```python\n# head\n# [6] --> [3] --> None\n\nslow = head\nfast = head\nwhile fast.next and fast:\n    slow = slow.next\n    fast = fast.next.next\nprint(slow.value)\n```",
+    "options": [
+      "It prints `6`.",
+      "It prints `3`.",
+      "The loop never ends.",
+      "It stops with `AttributeError`."
+    ],
+    "answer": 3,
+    "exp": " Turn 1: `slow` moves to `[3]`, and `fast` moves to `None`. Then the condition reads\n`fast.next` first, but `fast` is `None`: `AttributeError: 'NoneType' object has no\nattribute 'next'`. Write `while fast and fast.next:`.\n\n- A thinks the loop never runs. It runs once: at the start, `fast.next` is `[3]`.\n- B is what the right condition prints.\n- C: `fast` moves two nodes each turn, so it reaches the end.",
+    "ref": "section 7 of `L17-notes.md`, \"Mistakes to avoid\".",
+    "code": ""
+  },
+  {
+    "id": "l17-25",
+    "lesson": "L17",
+    "src": "l17",
+    "topic": "MCQ2 Revision",
+    "prompt": "What does this code print?\n\n```python\n# head\n# [5] --> [3] --> [9] --> [2] --> [7] --> [4] --> [8] --> None\n\nslow = head\nfast = head\nwhile fast and fast.next:\n    slow = slow.next\n    fast = fast.next.next\nprint(slow.value)\n```",
+    "options": [
+      "`2`",
+      "`9`",
+      "`7`",
+      "It stops with `AttributeError`."
+    ],
+    "answer": 0,
+    "exp": " Write one row for each turn:\n\n| Turn | `slow` is on | `fast` is on |\n| --- | --- | --- |\n| start | `[5]` | `[5]` |\n| 1 | `[3]` | `[9]` |\n| 2 | `[9]` | `[7]` |\n| 3 | `[2]` | `[8]`: its `next` is `None`, so the loop stops |\n\nThe chain has 7 nodes, and `[2]` is the fourth: the middle.\n\n- B stops one turn too early.\n- C is where `fast` was on turn 2.\n- D: `fast and fast.next` checks `fast` first, so the loop never reads `.next` on\n  `None`.",
+    "ref": "section 7 of `L17-notes.md`, \"Slow and fast pointers\".",
+    "code": ""
+  },
+  {
+    "id": "l17-26",
+    "lesson": "L17",
+    "src": "l17",
+    "topic": "MCQ2 Revision",
+    "prompt": "```python\ndef build(n):\n    if n == 1:\n        return 3\n    return build(n - 1) + 2\n\nprint(build(4))  # -> 9\n```\n\n`build(4)` calls `build(3)`, which calls `build(2)`, and so on. Which call is the\n**first** to return its value?",
+    "options": [
+      "`build(4)`",
+      "`build(1)`",
+      "`build(2)`",
+      "They all return at the same time."
+    ],
+    "answer": 1,
+    "exp": " The last call made returns first. `build(4)`, `build(3)` and `build(2)` each wait\nfor the call they made. `build(1)` is the base case: it returns 3 at once. Then each\nwaiting frame uses that value, coming down.\n\n| Call | Returns |\n| --- | --- |\n| `build(1)`, first | 3: base case |\n| `build(2)` | `3 + 2 = 5` |\n| `build(3)` | `5 + 2 = 7` |\n| `build(4)`, last | `7 + 2 = 9` |\n\n- A is the first call made, so it is the **last** to return.\n- C waits for `build(1)`.\n- D: each frame needs the value of the one above it, so they return one by one.",
+    "ref": "section 8 of `L17-notes.md`, \"A new example: multiply by adding\".",
+    "code": ""
+  },
+  {
+    "id": "l17-27",
+    "lesson": "L17",
+    "src": "l17",
+    "topic": "MCQ2 Revision",
+    "prompt": "`steps(n)` is correct: it gives back `n`. What happens with `steps(5000)`?\n\n```python\ndef steps(n):\n    if n == 0:\n        return 0\n    return 1 + steps(n - 1)\n\nprint(steps(5000))\n```",
+    "options": [
+      "It prints `5000`.",
+      "It prints `0`.",
+      "It stops with `RecursionError`.",
+      "It never stops."
+    ],
+    "answer": 2,
+    "exp": " `steps(5000)` needs 5,001 frames at the same time. Python stops at about 1,000\nframes: `RecursionError: maximum recursion depth exceeded`. A correct function can stop\ntoo, when the input is big.\n\n- A forgets the limit. With a small number, such as `steps(50)`, it prints that number: 50.\n- B is the base case's value. The calls never reach it.\n- D: Python stops the calls at about 1,000 frames.",
+    "ref": "section 8 of `L17-notes.md`, \"Two ways recursion goes wrong\".",
+    "code": ""
+  },
+  {
+    "id": "l17-28",
+    "lesson": "L17",
+    "src": "l17",
+    "topic": "MCQ2 Revision",
+    "prompt": "`product(numbers)` multiplies all the numbers of a list: `product([2, 3, 4])` should give\n`24`. What must the base case return?\n\n```python\ndef product(numbers):\n    if len(numbers) == 0:\n        return ___\n    return numbers[0] * product(numbers[1:])\n```",
+    "options": [
+      "`1`",
+      "`0`",
+      "`None`",
+      "`numbers[0]`"
+    ],
+    "answer": 0,
+    "exp": " The empty list must not change the product, and multiplying by 1 changes nothing:\n`2 * 3 * 4 * 1 = 24`. For a sum, the base case is 0, as in `sum_list`.\n\n- B makes every product 0: `4 * 0 = 0`, and every waiting frame then gets 0 too.\n- C stops with a `TypeError`: `4 * None` is not a number.\n- D stops with `IndexError`: an empty list has no `numbers[0]`.",
+    "ref": "section 8 of `L17-notes.md`, \"A new example: multiply by adding\".",
+    "code": ""
+  },
+  {
+    "id": "l17-29",
+    "lesson": "L17",
+    "src": "l17",
+    "topic": "MCQ2 Revision",
+    "prompt": "The **deepest point** is the moment with the most frames on the call stack.\n\n```python\ndef halves(n):\n    if n <= 1:\n        return 0\n    return 1 + halves(n // 2)\n\nprint(halves(100))  # -> 6\n```\n\nAt the deepest point, how many frames of `halves` are on the call stack?",
+    "options": [
+      "6",
+      "1",
+      "100",
+      "7"
+    ],
+    "answer": 3,
+    "exp": " The calls are `halves(100)`, `halves(50)`, `halves(25)`, `halves(12)`, `halves(6)`,\n`halves(3)` and `halves(1)`. Each one waits for the next, so all 7 frames are there when\n`halves(1)` runs.\n\n- A is the value returned. The base case's frame counts too.\n- B forgets the calls that wait.\n- C: `n` is halved each time, not reduced by 1.",
+    "ref": "section 8 of `L17-notes.md`, \"A new example: multiply by adding\".",
+    "code": ""
+  },
+  {
+    "id": "l17-30",
+    "lesson": "L17",
+    "src": "l17",
+    "topic": "MCQ2 Revision",
+    "prompt": "What does `check(head)` give back?\n\n```python\n# head\n# [7] --> [4] --> [1] --> [8] --> None\n\ndef check(head):\n    if head is None:\n        return 0\n    if head.value % 2 == 0:\n        return 1 + check(head.next)\n    return check(head.next)\n```",
+    "options": [
+      "`12`",
+      "`2`",
+      "`4`",
+      "`1`"
+    ],
+    "answer": 1,
+    "exp": " It counts the even values. Each frame adds 1 for an even value, and 0 otherwise.\n4 and 8 are even. For 7, 4, 1, 8, then `None`: `0 + 1 + 0 + 1 + 0 = 2`.\n\n- A adds the even values, `4 + 8`, in place of counting them.\n- C counts every node.\n- D stops at the first even value.",
+    "ref": "section 9 of `L17-notes.md`, \"On a chain, traced\".",
+    "code": ""
+  },
+  {
+    "id": "l17-31",
+    "lesson": "L17",
+    "src": "l17",
+    "topic": "MCQ2 Revision",
+    "prompt": "The two recursive calls have no `return` in front of them. What does this code print?\n\n```python\ndef search(numbers, target, low, high):\n    if low > high:\n        return -1\n    mid = (low + high) // 2\n    if numbers[mid] == target:\n        return mid\n    if numbers[mid] < target:\n        search(numbers, target, mid + 1, high)\n    else:\n        search(numbers, target, low, mid - 1)\n\nprint(search([1, 4, 6, 9, 12], 9, 0, 4))\n```",
+    "options": [
+      "`3`",
+      "`-1`",
+      "`2`",
+      "`None`"
+    ],
+    "answer": 3,
+    "exp": " The first call has `mid = 2`, and `6 < 9`, so it calls `search` on 3 and 4. That\ncall finds 9 and returns 3, but the first call does not return it. The first call\nreaches its end with no `return`, so it gives back `None`.\n\n- A is what the code prints with `return` in front of each recursive call.\n- B: 9 is in the list, so no call reaches `low > high`.\n- C is the first call's `mid`. The first call returns nothing.",
+    "ref": "section 9 of `L17-notes.md`, \"What you must know\".",
+    "code": ""
+  },
+  {
+    "id": "l17-32",
+    "lesson": "L17",
+    "src": "l17",
+    "topic": "MCQ2 Revision",
+    "prompt": "```python\ndef fib(n):\n    if n <= 1:\n        return n\n    return fib(n - 1) + fib(n - 2)\n\nprint(fib(5))  # -> 5\n```\n\nWhile `fib(5)` runs, how many times is `fib(3)` called?",
+    "options": [
+      "1",
+      "2",
+      "3",
+      "5"
+    ],
+    "answer": 1,
+    "exp": " `fib(5)` calls `fib(4)` and `fib(3)`. Then `fib(4)` calls `fib(3)` and `fib(2)`.\nSo `fib(3)` is called twice: `fib` forgets its answers.\n\n```\n             fib(5)\n           /        \\\n      fib(4)        fib(3)\n      /     \\\n  fib(3)   fib(2)\n```\n\n- A is how many times `fib_memo` computes it.\n- C is how many times `fib(2)` is called.\n- D is the value of `fib(5)`.",
+    "ref": "section 9 of `L17-notes.md`, \"Fibonacci and the memo\".",
+    "code": ""
+  },
+  {
+    "id": "l17-33",
+    "lesson": "L17",
+    "src": "l17",
+    "topic": "MCQ2 Revision",
+    "prompt": "What does this code print?\n\n```python\ndef fib_memo(n, memo):\n    if n in memo:\n        return memo[n]\n    if n <= 1:\n        return n\n    result = fib_memo(n - 1, memo) + fib_memo(n - 2, memo)\n    memo[n] = result\n    return result\n\nmemo = {}\nfib_memo(4, memo)\nprint(memo)\n```",
+    "options": [
+      "`{2: 1, 3: 2, 4: 3}`",
+      "`{0: 0, 1: 1, 2: 1, 3: 2, 4: 3}`",
+      "`{4: 3}`",
+      "`{}`"
+    ],
+    "answer": 0,
+    "exp": " Each call stores its answer in `memo` before it returns. `fib_memo(2)` finishes\nfirst, then `fib_memo(3)`, then `fib_memo(4)`. The base cases return at\n`if n <= 1`, before the line that stores, so 0 and 1 are never stored.\n\n- B stores the base cases too. They return before `memo[n] = result`.\n- C forgets the calls inside: each one stores its own answer.\n- D thinks the function works on a copy. `memo` inside is a second name for the same\n  dictionary.",
+    "ref": "section 9 of `L17-notes.md`, \"Fibonacci and the memo\".",
     "code": ""
   }
 ];
