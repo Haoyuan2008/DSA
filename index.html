@@ -672,6 +672,7 @@ VIEWS.exam = function(){
         +'<div class="toolbar" id="exLessons">'+chips+'</div>'
         +'<div class="toolbar">'
         +'<button class="chip" data-preset="mcq1">MCQ1 范围 (L01–L08)</button>'
+        +'<button class="chip" data-preset="mcq2">MCQ2 范围 (L10–L17)</button>'
         +'<button class="chip" data-preset="all">全选</button>'
         +'<button class="chip" data-preset="none">清空</button>'
         +'</div>'
@@ -688,6 +689,7 @@ VIEWS.exam = function(){
       });
       $('#app').querySelectorAll('[data-preset]').forEach(b => b.onclick = () => {
         if(b.dataset.preset==='mcq1') picked = ['L01','L02','L03','L04','L05','L06','L07','L08'];
+        else if(b.dataset.preset==='mcq2') picked = ['L10','L11','L12','L13','L14','L15','L16','L17'];
         else if(b.dataset.preset==='all') picked = allLessons.slice();
         else picked = [];
         renderSetup();
@@ -705,6 +707,7 @@ VIEWS.exam = function(){
   /* 阶段二：考试进行 */
   const scopeLabel = (ctx.lessons.length===allLessons.length) ? '全部 L01–L17'
     : (ctx.lessons.length===8 && ['L01','L02','L03','L04','L05','L06','L07','L08'].every(id=>ctx.lessons.includes(id))) ? 'MCQ1 范围 (L01–L08)'
+    : (ctx.lessons.length===8 && ['L10','L11','L12','L13','L14','L15','L16','L17'].every(id=>ctx.lessons.includes(id))) ? 'MCQ2 范围 (L10–L17)'
     : ctx.lessons.join(' / ');
   const pool = BANK.filter(q=>ctx.lessons.includes(q.lesson) && !Array.isArray(q.answer));
   const N = Math.min(ctx.count || 10, pool.length);
