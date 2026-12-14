@@ -511,12 +511,12 @@ VIEWS.practice = function(){
   renderOne();
 };
 
-function renderQuestion(q, no, showGiveUp){
+function renderQuestion(q, no, showGiveUp, forceFresh){
   const noLabel = (typeof no === 'number') ? ('#'+no) : no;
   const meta = lessonById[q.lesson];
   const col = meta ? meta.color : '#c98a3d';
   const multi = Array.isArray(q.answer);
-  const done = S.att[q.id];
+  const done = forceFresh ? null : S.att[q.id];
   const answered = done && done.last !== undefined;
   const chosenArr = multi && done ? (Array.isArray(done.chosen) ? done.chosen : []) : [];
   const opts = q.options.map((o,i)=>{
@@ -716,7 +716,7 @@ VIEWS.exam = function(){
     const q = paper[idx];
     $('#app').innerHTML =
       '<div class="page-head"><h1>模拟考 · '+esc(scopeLabel)+'</h1><p>第 '+(idx+1)+' / '+N+' 题 · 已用时 <span id="timer">0:00</span></p></div>'
-      + renderQuestion(q, idx+1)
+      + renderQuestion(q, idx+1, false, true)
       +'<div style="text-align:right;margin-top:6px"><button class="btn ghost" id="skipBtn">跳过</button></div>';
     $('#app').querySelectorAll('.opt').forEach(o => o.onclick = () => { if(!o.classList.contains('disabled')){ pickExam(o, o.dataset.id, +o.dataset.idx); } });
     $('#skipBtn').onclick = () => { idx++; renderExam(); };
