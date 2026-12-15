@@ -66,6 +66,9 @@ nav#nav b.n{margin-left:auto;background:var(--bad);color:#fff;font-size:11px;pad
 
 /* ---------- 主区 ---------- */
 main#app{margin-left:var(--rail);padding:34px 40px 60px;max-width:960px}
+/* 模拟考全屏模式：隐藏侧栏，考试内容占满 */
+body.exam-mode header#top{display:none}
+body.exam-mode main#app{margin-left:0;max-width:none;padding:26px 40px 60px}
 .page-head{margin-bottom:22px}
 .page-head h1{font-size:30px;line-height:1.2}
 .page-head p{margin:8px 0 0;color:var(--dim);font-size:14px}
@@ -397,7 +400,9 @@ function nav(){
   $('#nav').querySelectorAll('button').forEach(b => b.onclick = () => go(b.dataset.t));
   $('#brandBtn').onclick = () => go('home');
 }
-function go(t,c){ tab=t; ctx=c||{}; nav(); hud(); window.scrollTo(0,0); VIEWS[t](); }
+function go(t,c){ tab=t; ctx=c||{}; nav(); hud(); window.scrollTo(0,0);
+  document.body.classList.toggle('exam-mode', t==='exam' && Boolean(ctx && ctx.start));
+  VIEWS[t](); }
 
 /* ================= 记录答题 ================= */
 function record(q, ok, redo){
@@ -720,9 +725,10 @@ VIEWS.exam = function(){
     $('#app').innerHTML =
       '<div class="page-head"><h1>模拟考 · '+esc(scopeLabel)+'</h1><p>第 '+(idx+1)+' / '+N+' 题 · 已用时 <span id="timer">0:00</span></p></div>'
       + renderQuestion(q, idx+1, false, true)
-      +'<div style="text-align:right;margin-top:6px"><button class="btn ghost" id="skipBtn">跳过</button></div>';
+      +'<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px;flex-wrap:wrap"><button class="btn ghost" id="exitExam">← 退出考试</button><button class="btn ghost" id="skipBtn">跳过</button></div>';
     $('#app').querySelectorAll('.opt').forEach(o => o.onclick = () => { if(!o.classList.contains('disabled')){ pickExam(o, o.dataset.id, +o.dataset.idx); } });
     $('#skipBtn').onclick = () => { idx++; renderExam(); };
+    $('#exitExam').onclick = () => { if(confirm('退出本次模拟考？已答题目不计成绩。')) go('exam'); };
   }
   function pickExam(el, id, ix){
     const q = paper.find(p=>p.id===id);
