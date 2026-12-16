@@ -669,7 +669,11 @@ VIEWS.exam = function(){
         const col = lessonById[id] ? lessonById[id].color : '#c98a3d';
         return '<button class="chip '+(on?'on':'')+'" data-les="'+id+'" style="'+(on?'background:'+col+';border-color:'+col:'')+'">'+id+'</button>';
       }).join('');
-      const counts = [10,20,30].map(n=>'<button class="chip '+(count===n?'on':'')+'" data-cnt="'+n+'">'+n+' 题</button>').join('');
+      const counts = [10,20,30].map(n=>'<button class="chip '+(count===n?'on':'')+'" data-cnt="'+n+'">'+n+' 题</button>').join('')
+        +'<span style="display:inline-flex;align-items:center;gap:6px">'
+        +'<input id="exCustom" type="number" min="1" value="'+count+'" style="width:74px;padding:5px 12px;border:1px solid var(--line2);border-radius:999px;font-size:13px;font-family:inherit;background:var(--cream);color:var(--ink)">'
+        +'<button class="chip '+(([10,20,30].includes(count))?'':'on')+'" id="exCustomBtn">自定义</button>'
+        +'</span>';
       const isMcq1 = picked.length===8 && ['L01','L02','L03','L04','L05','L06','L07','L08'].every(id=>picked.includes(id));
       const isMcq2 = picked.length===8 && ['L10','L11','L12','L13','L14','L15','L16','L17'].every(id=>picked.includes(id));
       const isAll = picked.length===allLessons.length;
@@ -704,6 +708,13 @@ VIEWS.exam = function(){
         renderSetup();
       });
       $('#exCount').querySelectorAll('.chip').forEach(c => c.onclick = () => { count = +c.dataset.cnt; renderSetup(); });
+      const applyCustom = () => {
+        const v = parseInt($('#exCustom').value, 10);
+        if(!v || v < 1){ toast('题数至少为 1'); return; }
+        count = v; renderSetup();
+      };
+      $('#exCustomBtn').onclick = applyCustom;
+      $('#exCustom').onkeydown = e => { if(e.key === 'Enter') applyCustom(); };
       $('#startExam').onclick = () => {
         if(!picked.length){ toast('请先选择至少一个章节'); return; }
         go('exam', {start:true, lessons:picked, count});
