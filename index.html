@@ -762,11 +762,13 @@ VIEWS.exam = function(){
       +'<div class="card" style="text-align:center">'
       +'<div style="font-family:var(--disp);font-size:52px;font-weight:800;color:'+(acc>=80?'var(--ok)':acc>=60?'var(--amber-d)':'var(--bad)')+'">'+correct+' / '+N+'</div>'
       +'<div style="color:var(--dim);margin:6px 0">正确率 '+acc+'% · 用时 '+mm+':'+String(ss).padStart(2,'0')+' · +'+xpGain+' XP</div>'
-      +'<div style="margin-top:16px"><button class="btn" onclick="go(\'exam\',{start:true,lessons:'+JSON.stringify(ctx.lessons)+',count:'+ctx.count+'})">再来一场</button> <button class="btn ghost" onclick="go(\'stats\')">看看板</button> <button class="btn amber" onclick="go(\'mistakes\')">看错题</button></div>'
+      +'<div style="margin-top:16px"><button class="btn" onclick="retakeExam()">再来一场</button> <button class="btn ghost" onclick="go(\'stats\')">看看板</button> <button class="btn amber" onclick="go(\'mistakes\')">看错题</button></div>'
       +'</div>';
     hud();
   }
   window.go = go;
+  // 结束页「再来一场」：同范围同题数重开（挂到全局，避免 JSON 数组双引号破坏 onclick 属性）
+  window.retakeExam = () => go('exam', {start:true, lessons:ctx.lessons, count:ctx.count});
   renderExam();
   const timer = setInterval(()=>{ const el=$('#timer'); if(!el){clearInterval(timer);return;} const s=Math.floor((Date.now()-start)/1000); el.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); },1000);
 };
